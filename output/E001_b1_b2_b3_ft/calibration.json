@@ -1,0 +1,36 @@
+{
+  "f1_p05": 2.3978952727983707,
+  "f1_p95": 4.612120416835259,
+  "f2_p05": 0.0,
+  "f2_p95": 17.0,
+  "f3_p05": 0.0,
+  "f3_p95": 1.0,
+  "f4_p05": 0.0,
+  "f4_p95": 4.0,
+  "entropy_p05": 0.01293162320245492,
+  "entropy_p95": 0.23383491237348775,
+  "weights": [
+    0.25,
+    0.25,
+    0.25,
+    0.25
+  ],
+  "tau": 0.12,
+  "theta": 0.13721612246306997,
+  "b_max": 8192,
+  "draft_tokens": 32,
+  "escalation_min_budget": 2048,
+  "normalize_risk": false,
+  "r_p05": 0.1,
+  "r_p95": 1.0,
+  "meta": {
+    "exp_id": "E001_b1_b2_b3_ft",
+    "n_cal": 464,
+    "cal_b1_acc": 0.8793,
+    "n_correct_nothink": 408,
+    "n_wrong_nothink": 56,
+    "mean_correct_entropy": 0.078,
+    "mean_wrong_entropy": 0.1344,
+    "cal_elapsed_s": 33.47
+  }
+}

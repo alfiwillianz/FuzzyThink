@@ -1,0 +1,24 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[FT] Running 1885/1885 test items (concurrency=64)...
+/usr/local/lib/python3.13/site-packages/sympy/parsing/latex/_parse_latex_antlr.py:23: UserWarning: antlr4.error.ErrorListener module is not installed
+  ErrorListener = import_module('antlr4.error.ErrorListener',
+[FT] 100/1885 acc=0.890 mean_tok=1977 (199.2s)
+[FT] 200/1885 acc=0.855 mean_tok=2996 (400.8s)
+[FT] 300/1885 acc=0.873 mean_tok=3040 (582.1s)
+[FT] 400/1885 acc=0.865 mean_tok=3052 (734.8s)
+[FT] 500/1885 acc=0.878 mean_tok=2658 (773.8s)
+[FT] 600/1885 acc=0.887 mean_tok=2336 (804.2s)
+[FT] 700/1885 acc=0.899 mean_tok=2107 (834.2s)
+[FT] 800/1885 acc=0.904 mean_tok=1919 (866.5s)
+[FT] 900/1885 acc=0.907 mean_tok=1810 (890.7s)
+[FT] 1000/1885 acc=0.907 mean_tok=1702 (912.9s)
+[FT] 1100/1885 acc=0.905 mean_tok=1598 (932.3s)
+[FT] 1200/1885 acc=0.905 mean_tok=1521 (952.2s)
+[FT] 1300/1885 acc=0.905 mean_tok=1452 (969.1s)
+[FT] 1400/1885 acc=0.909 mean_tok=1380 (990.0s)
+[FT] 1500/1885 acc=0.909 mean_tok=1316 (1000.5s)
+[FT] 1600/1885 acc=0.912 mean_tok=1245 (1005.7s)
+[FT] 1700/1885 acc=0.913 mean_tok=1182 (1009.6s)
+[FT] 1800/1885 acc=0.916 mean_tok=1119 (1012.8s)
+[FT] 1885/1885 acc=0.914 mean_tok=1121 (1051.8s)
+EVAL_DONE exp_id=E002_tuned_fis runtime_s=1054.54 n_ft=1885 n_total=15080

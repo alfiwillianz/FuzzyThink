@@ -1,0 +1,263 @@
+[eval] Loading benchmarks: ['arc_easy', 'gsm8k', 'math500', 'aime2024'] (seed=42, max_per_bench=None)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[eval] Loaded 464 cal items, 1885 test items.
+[cal] Running B1 with top-20 logprobs on 464 calibration items...
+[cal] 100/464 done (2.2s)
+[cal] 200/464 done (6.0s)
+[cal] 300/464 done (10.9s)
+[cal] 400/464 done (16.6s)
+[cal] 464/464 done (33.0s)
+/usr/local/lib/python3.13/site-packages/sympy/parsing/latex/_parse_latex_antlr.py:23: UserWarning: antlr4.error.ErrorListener module is not installed
+  ErrorListener = import_module('antlr4.error.ErrorListener',
+[cal] Fitted calibration in 33.5s: cal_B1_acc=0.879, ent_p05=0.0129, ent_p95=0.2338, theta=0.1372
+[B1] Running 1885/1885 test items (concurrency=96)...
+[B1] 100/1885 acc=0.910 mean_tok=329 (14.1s)
+[B1] 200/1885 acc=0.755 mean_tok=583 (26.7s)
+[B1] 300/1885 acc=0.753 mean_tok=569 (36.3s)
+[B1] 400/1885 acc=0.760 mean_tok=544 (45.9s)
+[B1] 500/1885 acc=0.780 mean_tok=509 (50.8s)
+[B1] 600/1885 acc=0.797 mean_tok=473 (55.1s)
+[B1] 700/1885 acc=0.809 mean_tok=449 (58.8s)
+[B1] 800/1885 acc=0.816 mean_tok=423 (62.2s)
+[B1] 900/1885 acc=0.821 mean_tok=407 (65.3s)
+[B1] 1000/1885 acc=0.830 mean_tok=386 (67.9s)
+[B1] 1100/1885 acc=0.839 mean_tok=368 (70.7s)
+[B1] 1200/1885 acc=0.843 mean_tok=355 (73.8s)
+[B1] 1300/1885 acc=0.846 mean_tok=344 (76.8s)
+[B1] 1400/1885 acc=0.847 mean_tok=334 (80.0s)
+[B1] 1500/1885 acc=0.855 mean_tok=320 (81.3s)
+[B1] 1600/1885 acc=0.860 mean_tok=305 (82.4s)
+[B1] 1700/1885 acc=0.865 mean_tok=290 (83.6s)
+[B1] 1800/1885 acc=0.871 mean_tok=277 (84.7s)
+[B1] 1885/1885 acc=0.872 mean_tok=270 (86.7s)
+[B3_512] Running 1885/1885 test items (concurrency=96)...
+[B3_512] 100/1885 acc=0.830 mean_tok=971 (33.9s)
+[B3_512] 200/1885 acc=0.740 mean_tok=1115 (56.2s)
+[B3_512] 300/1885 acc=0.753 mean_tok=1096 (76.7s)
+[B3_512] 400/1885 acc=0.765 mean_tok=1074 (96.9s)
+[B3_512] 500/1885 acc=0.792 mean_tok=1016 (109.4s)
+[B3_512] 600/1885 acc=0.818 mean_tok=968 (120.1s)
+[B3_512] 700/1885 acc=0.839 mean_tok=919 (129.6s)
+[B3_512] 800/1885 acc=0.846 mean_tok=879 (139.5s)
+[B3_512] 900/1885 acc=0.857 mean_tok=851 (149.4s)
+[B3_512] 1000/1885 acc=0.866 mean_tok=827 (159.6s)
+[B3_512] 1100/1885 acc=0.872 mean_tok=807 (169.3s)
+[B3_512] 1200/1885 acc=0.877 mean_tok=791 (179.0s)
+[B3_512] 1300/1885 acc=0.877 mean_tok=781 (190.0s)
+[B3_512] 1400/1885 acc=0.881 mean_tok=770 (200.4s)
+[B3_512] 1500/1885 acc=0.887 mean_tok=757 (209.3s)
+[B3_512] 1600/1885 acc=0.892 mean_tok=747 (218.1s)
+[B3_512] 1700/1885 acc=0.897 mean_tok=735 (228.3s)
+[B3_512] 1800/1885 acc=0.900 mean_tok=725 (236.1s)
+[B3_512] 1885/1885 acc=0.903 mean_tok=717 (242.8s)
+[B3_1024] Running 1885/1885 test items (concurrency=96)...
+[B3_1024] 100/1885 acc=0.690 mean_tok=1630 (54.5s)
+[B3_1024] 200/1885 acc=0.725 mean_tok=1614 (89.6s)
+[B3_1024] 300/1885 acc=0.760 mean_tok=1585 (124.3s)
+[B3_1024] 400/1885 acc=0.767 mean_tok=1548 (156.2s)
+[B3_1024] 500/1885 acc=0.798 mean_tok=1450 (173.8s)
+[B3_1024] 600/1885 acc=0.817 mean_tok=1367 (189.0s)
+[B3_1024] 700/1885 acc=0.836 mean_tok=1289 (204.4s)
+[B3_1024] 800/1885 acc=0.848 mean_tok=1228 (218.2s)
+[B3_1024] 900/1885 acc=0.854 mean_tok=1183 (234.5s)
+[B3_1024] 1000/1885 acc=0.864 mean_tok=1151 (250.2s)
+[B3_1024] 1100/1885 acc=0.873 mean_tok=1122 (264.5s)
+[B3_1024] 1200/1885 acc=0.878 mean_tok=1102 (281.7s)
+[B3_1024] 1300/1885 acc=0.879 mean_tok=1089 (298.0s)
+[B3_1024] 1400/1885 acc=0.884 mean_tok=1073 (314.0s)
+[B3_1024] 1500/1885 acc=0.889 mean_tok=1053 (326.3s)
+[B3_1024] 1600/1885 acc=0.894 mean_tok=1028 (335.6s)
+[B3_1024] 1700/1885 acc=0.898 mean_tok=1001 (346.6s)
+[B3_1024] 1800/1885 acc=0.902 mean_tok=979 (356.3s)
+[B3_1024] 1885/1885 acc=0.905 mean_tok=965 (365.2s)
+[B3_2048] Running 1885/1885 test items (concurrency=96)...
+[B3_2048] 100/1885 acc=0.780 mean_tok=2118 (89.6s)
+[B3_2048] 200/1885 acc=0.740 mean_tok=2157 (147.7s)
+[B3_2048] 300/1885 acc=0.767 mean_tok=2192 (206.6s)
+[B3_2048] 400/1885 acc=0.790 mean_tok=2109 (255.6s)
+[B3_2048] 500/1885 acc=0.816 mean_tok=1964 (284.5s)
+[B3_2048] 600/1885 acc=0.833 mean_tok=1829 (307.1s)
+[B3_2048] 700/1885 acc=0.854 mean_tok=1707 (326.5s)
+[B3_2048] 800/1885 acc=0.866 mean_tok=1608 (345.9s)
+[B3_2048] 900/1885 acc=0.868 mean_tok=1552 (367.0s)
+[B3_2048] 1000/1885 acc=0.876 mean_tok=1498 (387.2s)
+[B3_2048] 1100/1885 acc=0.881 mean_tok=1445 (406.6s)
+[B3_2048] 1200/1885 acc=0.887 mean_tok=1412 (433.1s)
+[B3_2048] 1300/1885 acc=0.888 mean_tok=1394 (456.9s)
+[B3_2048] 1400/1885 acc=0.889 mean_tok=1376 (479.6s)
+[B3_2048] 1500/1885 acc=0.893 mean_tok=1341 (494.3s)
+[B3_2048] 1600/1885 acc=0.898 mean_tok=1304 (505.7s)
+[B3_2048] 1700/1885 acc=0.904 mean_tok=1264 (518.2s)
+[B3_2048] 1800/1885 acc=0.907 mean_tok=1227 (528.5s)
+[B3_2048] 1885/1885 acc=0.908 mean_tok=1208 (544.3s)
+[B3_4096] Running 1885/1885 test items (concurrency=96)...
+[B3_4096] 100/1885 acc=0.860 mean_tok=2461 (157.1s)
+[B3_4096] 200/1885 acc=0.800 mean_tok=2836 (248.1s)
+[B3_4096] 300/1885 acc=0.840 mean_tok=2894 (361.6s)
+[B3_4096] 400/1885 acc=0.848 mean_tok=2752 (443.6s)
+[B3_4096] 500/1885 acc=0.866 mean_tok=2531 (492.8s)
+[B3_4096] 600/1885 acc=0.880 mean_tok=2369 (523.9s)
+[B3_4096] 700/1885 acc=0.890 mean_tok=2202 (549.7s)
+[B3_4096] 800/1885 acc=0.896 mean_tok=2062 (571.5s)
+[B3_4096] 900/1885 acc=0.903 mean_tok=1943 (603.8s)
+[B3_4096] 1000/1885 acc=0.907 mean_tok=1863 (634.8s)
+[B3_4096] 1100/1885 acc=0.907 mean_tok=1812 (659.8s)
+[B3_4096] 1200/1885 acc=0.911 mean_tok=1755 (692.4s)
+[B3_4096] 1300/1885 acc=0.911 mean_tok=1713 (724.2s)
+[B3_4096] 1400/1885 acc=0.912 mean_tok=1683 (753.5s)
+[B3_4096] 1500/1885 acc=0.915 mean_tok=1626 (773.8s)
+[B3_4096] 1600/1885 acc=0.917 mean_tok=1580 (790.0s)
+[B3_4096] 1700/1885 acc=0.921 mean_tok=1537 (804.6s)
+[B3_4096] 1800/1885 acc=0.923 mean_tok=1488 (817.4s)
+[B3_4096] 1885/1885 acc=0.923 mean_tok=1464 (845.1s)
+[B2] Running 1885/1885 test items (concurrency=96)...
+[B2] 100/1885 acc=0.910 mean_tok=2119 (207.3s)
+Traceback (most recent call last):
+  File "/tmp/fuzzythink/notebook/01_e001_b1_b2_b3_ft.py", line 374, in <module>
+    app.run()
+    ~~~~~~~^^
+    ).run()
+      ~~~^^
+    raise e.__cause__ from None  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/fuzzythink/notebook/01_e001_b1_b2_b3_ft.py", line 177, in <module>
+    metrics = run_evaluation(_eval_cfg)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/fuzzythink/src/fuzzythink/eval_runner.py", line 654, in run_evaluation
+    return asyncio.run(run_evaluation_async(cfg))
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/fuzzythink/src/fuzzythink/eval_runner.py", line 614, in run_evaluation_async
+    await _run_method_on_items(
+    ...<7 lines>...
+    )
+  File "/tmp/fuzzythink/src/fuzzythink/eval_runner.py", line 260, in _run_method_on_items
+    await asyncio.gather(*(_worker(it) for it in pending))
+  File "/tmp/fuzzythink/src/fuzzythink/eval_runner.py", line 237, in _worker
+    res = await engine.answer_with_client(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/tmp/fuzzythink/src/fuzzythink/client.py", line 530, in answer_with_client
+    return await self.run_fixed_budget(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        client, query, budget=self.calibration.b_max, method_name="B2", history=history, seed=seed
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/tmp/fuzzythink/src/fuzzythink/client.py", line 298, in run_fixed_budget
+    out = await self._run_thinking_with_budget(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/tmp/fuzzythink/src/fuzzythink/client.py", line 191, in _run_thinking_with_budget
+    think_res = await self._complete(
+                ^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "/tmp/fuzzythink/src/fuzzythink/client.py", line 146, in _complete
+    resp = await client.post(
+           ^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/httpx/_client.py", line 1859, in post
+    return await self.request(
+           ^^^^^^^^^^^^^^^^^^^
+    ...<13 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/httpx/_client.py", line 1540, in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/httpx/_transports/default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ReadTimeout
+=== RESUME 2026-12-08T14:44:47Z ===
+[eval] Loading benchmarks: ['arc_easy', 'gsm8k', 'math500', 'aime2024'] (seed=42, max_per_bench=None)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[eval] Loaded 464 cal items, 1885 test items.
+[cal] Loaded existing calibration from output/E001_b1_b2_b3_ft/calibration.json
+[eval] Resuming with 9554 existing predictions.
+[B1] All 1885 items already completed (resume).
+[B3_512] All 1885 items already completed (resume).
+[B3_1024] All 1885 items already completed (resume).
+[B3_2048] All 1885 items already completed (resume).
+[B3_4096] All 1885 items already completed (resume).
+[B2] Running 1756/1885 test items (concurrency=64)...
+/usr/local/lib/python3.13/site-packages/sympy/parsing/latex/_parse_latex_antlr.py:23: UserWarning: antlr4.error.ErrorListener module is not installed
+  ErrorListener = import_module('antlr4.error.ErrorListener',
+[B2] 100/1756 acc=0.770 mean_tok=5540 (392.1s)
+[B2] 200/1756 acc=0.835 mean_tok=4416 (575.5s)
+[B2] 300/1756 acc=0.853 mean_tok=3899 (723.8s)
+[B2] 400/1756 acc=0.887 mean_tok=3319 (793.4s)
+[B2] 500/1756 acc=0.904 mean_tok=2979 (845.3s)
+[B2] 600/1756 acc=0.907 mean_tok=2697 (887.0s)
+[B2] 700/1756 acc=0.911 mean_tok=2492 (926.1s)
+[B2] 800/1756 acc=0.917 mean_tok=2308 (967.6s)
+[B2] 900/1756 acc=0.921 mean_tok=2190 (1007.5s)
+[B2] 1000/1756 acc=0.920 mean_tok=2093 (1046.0s)
+[B2] 1100/1756 acc=0.921 mean_tok=2033 (1091.2s)
+[B2] 1200/1756 acc=0.923 mean_tok=1961 (1128.3s)
+[B2] 1300/1756 acc=0.921 mean_tok=1904 (1162.5s)
+[B2] 1400/1756 acc=0.926 mean_tok=1825 (1187.5s)
+[B2] 1500/1756 acc=0.928 mean_tok=1756 (1207.5s)
+[B2] 1600/1756 acc=0.931 mean_tok=1695 (1228.5s)
+[B2] 1700/1756 acc=0.932 mean_tok=1638 (1246.5s)
+[B2] 1756/1756 acc=0.932 mean_tok=1613 (1273.2s)
+[FT] Running 1885/1885 test items (concurrency=64)...
+[FT] 100/1885 acc=0.790 mean_tok=2689 (181.9s)
+[FT] 200/1885 acc=0.790 mean_tok=2884 (313.2s)
+[FT] 300/1885 acc=0.807 mean_tok=2942 (446.8s)
+[FT] 400/1885 acc=0.830 mean_tok=2881 (557.6s)
+[FT] 500/1885 acc=0.852 mean_tok=2624 (606.0s)
+[FT] 600/1885 acc=0.868 mean_tok=2403 (639.9s)
+[FT] 700/1885 acc=0.880 mean_tok=2216 (670.3s)
+[FT] 800/1885 acc=0.887 mean_tok=2064 (698.4s)
+[FT] 900/1885 acc=0.892 mean_tok=1951 (731.2s)
+[FT] 1000/1885 acc=0.898 mean_tok=1872 (767.2s)
+[FT] 1100/1885 acc=0.901 mean_tok=1801 (802.7s)
+[FT] 1200/1885 acc=0.905 mean_tok=1749 (842.6s)
+[FT] 1300/1885 acc=0.906 mean_tok=1719 (883.8s)
+[FT] 1400/1885 acc=0.906 mean_tok=1684 (921.4s)
+[FT] 1500/1885 acc=0.910 mean_tok=1612 (936.6s)
+[FT] 1600/1885 acc=0.913 mean_tok=1531 (947.8s)
+[FT] 1700/1885 acc=0.917 mean_tok=1465 (959.5s)
+[FT] 1800/1885 acc=0.921 mean_tok=1410 (971.0s)
+[FT] 1885/1885 acc=0.921 mean_tok=1385 (988.7s)
+EVAL_DONE exp_id=E001_b1_b2_b3_ft runtime_s=2264.59 n_records=13195

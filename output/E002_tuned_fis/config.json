@@ -1,0 +1,22 @@
+{
+  "exp_id": "E002_tuned_fis",
+  "parent_exp_id": "E001_b1_b2_b3_ft",
+  "parent_preds": "output/E001_b1_b2_b3_ft/predictions.jsonl",
+  "cal_profile": "output/E002_cal_profile/cal_profile.jsonl",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "model": "Qwen/Qwen3-4B",
+  "output_dir": "output/E002_tuned_fis",
+  "seed": 42,
+  "max_per_bench": null,
+  "concurrency": 64,
+  "b_max": 8192,
+  "tau_direct": 0.55,
+  "tau_esc": 0.38,
+  "s1_max_tokens": 480,
+  "u_post_mode": "blend",
+  "max_answer_tokens": 1536,
+  "debug": false,
+  "run_flag": true,
+  "force": false,
+  "resume": true
+}

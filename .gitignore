@@ -1,0 +1,21 @@
+# Local environments
+.env/
+.venv/
+
+# Python & caches
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Heavy artifacts / secrets
+output/*/models/
+output/*/.cache/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.gguf
+.env.local

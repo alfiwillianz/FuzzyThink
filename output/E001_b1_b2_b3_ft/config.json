@@ -1,0 +1,35 @@
+{
+  "exp_id": "E001_b1_b2_b3_ft",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "model": "Qwen/Qwen3-4B",
+  "api_key": "EMPTY",
+  "output_dir": "output/E001_b1_b2_b3_ft",
+  "methods": [
+    "B1",
+    "B3_512",
+    "B3_1024",
+    "B3_2048",
+    "B3_4096",
+    "B2",
+    "FT"
+  ],
+  "benchmarks": [
+    "arc_easy",
+    "gsm8k",
+    "math500",
+    "aime2024"
+  ],
+  "seed": 42,
+  "cal_ratio": 0.2,
+  "arc_sample_size": 500,
+  "max_per_bench": null,
+  "concurrency": 64,
+  "b_max": 8192,
+  "tau": 0.12,
+  "draft_tokens": 32,
+  "escalation_min_budget": 2048,
+  "max_answer_tokens": 1536,
+  "enable_escalation": true,
+  "timeout_s": 900.0,
+  "resume": true
+}
