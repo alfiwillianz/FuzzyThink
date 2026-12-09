@@ -182,6 +182,26 @@ class FuzzyThinkEngine:
         lp_obj = choice.get("logprobs") or {}
         top_lps = lp_obj.get("top_logprobs") or []
         tokens_list = lp_obj.get("tokens") or []
+        # llama.cpp llama-server returns OpenAI chat-style logprobs.content[].top_logprobs[]
+        if not top_lps and isinstance(lp_obj.get("content"), list):
+            parsed_lps: list[dict[str, float]] = []
+            for entry in lp_obj["content"]:
+                if not isinstance(entry, dict):
+                    continue
+                cands = entry.get("top_logprobs")
+                if isinstance(cands, list) and cands:
+                    parsed_lps.append(
+                        {
+                            str(c.get("token", idx)): float(c["logprob"])
+                            for idx, c in enumerate(cands)
+                            if isinstance(c, dict) and "logprob" in c
+                        }
+                    )
+                elif "logprob" in entry:
+                    parsed_lps.append({str(entry.get("token", "")): float(entry["logprob"])})
+            top_lps = parsed_lps
+            if comp_tokens == 0:
+                comp_tokens = len(lp_obj["content"])
         if comp_tokens == 0 and tokens_list:
             comp_tokens = len(tokens_list)
 
