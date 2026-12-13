@@ -2,11 +2,35 @@
 
 #let paper-authors = (
   (
-    name: "Benedictus Ryu Gunawan",
+    name: "Muhammad Irzam Hafis F.",
     affiliations: ("a",),
     corresponding: true,
+    email: "5054251024@student.its.ac.id",
+    credit: "Conceptualization, Methodology, Experiments, Writing - Original draft",
+  ),
+  (
+    name: "Benedictus Ryu Gunawan",
+    affiliations: ("a",),
     email: "5054251001@student.its.ac.id",
-    credit: "Conceptualization, Methodology, Software, Experiments, Writing - Original draft",
+    credit: "Methodology, Software, Validation, Writing - Review & editing",
+  ),
+  (
+    name: "Evina Fitriyani",
+    affiliations: ("a",),
+    email: "5054251013@student.its.ac.id",
+    credit: "Data curation, Formal analysis, Visualization, Writing - Review & editing",
+  ),
+  (
+    name: "Malfino Muhammad W.",
+    affiliations: ("a",),
+    email: "5054251028@student.its.ac.id",
+    credit: "Software, Experiments, Investigation, Writing - Review & editing",
+  ),
+  (
+    name: "Rayyan Muhtar Ali",
+    affiliations: ("a",),
+    email: "5054251051@student.its.ac.id",
+    credit: "Validation, Formal analysis, Visualization, Writing - Review & editing",
   ),
 )
 
@@ -14,7 +38,7 @@
   title: [FuzzyThink: Sistem 1 Berbasis _Fuzzy Inference System_ Mamdani untuk Mengatur Mode _Thinking_ dan Anggaran Token Qwen3],
   short-title: [FuzzyThink: Adaptive Mamdani FIS Controller for Qwen3],
   authors: paper-authors,
-  short-authors: "B.R. Gunawan",
+  short-authors: "M.I. Hafis F. et al.",
   affiliations: (
     (
       id: "a",
