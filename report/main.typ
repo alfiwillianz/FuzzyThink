@@ -17,7 +17,7 @@
     name: "Evina Fitriyani",
     affiliations: ("a",),
     email: "5054251013@student.its.ac.id",
-    credit: "Data curation, Formal analysis, Visualization, Writing - Review & editing",
+    credit: "Software (Frontend/Webchat), Data curation, Visualization, Writing - Review & editing",
   ),
   (
     name: "Malfino Muhammad W.",
