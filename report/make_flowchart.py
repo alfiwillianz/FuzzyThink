@@ -226,7 +226,7 @@ def main():
     # =========================================================================
     canvas.stage_container(
         66.8, 21.4, 31.4, 14.4,
-        title="3a. Fast Path — System 1 (Direct & Escalation)",
+        title="3a. Fast Path: System 1 (Direct & Escalation)",
         palette="sage", ls="--", lw=1.05, rad=0.55,
     )
 
@@ -271,7 +271,7 @@ def main():
     )
     # Right-of-entry title so the escalation arrow at x=70.5 never crosses the title
     canvas.ax.text(
-        85.0, 15.35, "3b. Slow Path — System 2 (Adaptive Thinking)",
+        85.0, 15.35, "3b. Slow Path: System 2 (Adaptive Thinking)",
         ha="center", va="center", fontsize=9.8, fontweight="bold", color="#7C3319", zorder=5,
     )
 
