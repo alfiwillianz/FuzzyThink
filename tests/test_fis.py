@@ -117,6 +117,31 @@ def test_monotonicity() -> None:
             assert ys[0] < ys[-1]
 
 
+def test_ablation_gauss_sugeno_and_ga_genome() -> None:
+    from fuzzythink.baselines_ablations import B5TrainedRouter, build_mf_from_ga_genome
+    from fuzzythink.fis import MF_PARAMS_V4_GAUSS, RULES_V4
+
+    f_gauss = MamdaniFIS(mf_params=MF_PARAMS_V4_GAUSS, rules=RULES_V4, rescale_output=True)
+    f_sugeno = MamdaniFIS(rule_set="v4", rescale_output=True, inference_mode="sugeno0")
+
+    for fis_obj in (f_gauss, f_sugeno):
+        assert fis_obj.infer(0.0, 0.0, 0.0).y_star == pytest.approx(0.0, abs=1e-6)
+        assert fis_obj.infer(1.0, 1.0, 1.0).y_star == pytest.approx(1.0, abs=1e-6)
+        assert 0.0 < fis_obj.infer(0.5, 0.5, 0.7).y_star < 1.0
+
+    # Verify GA genome produces strictly ordered MFs (Rendah < Sedang < Tinggi)
+    mf, tau = build_mf_from_ga_genome([0.55, 0.25, 0.60, 0.20, 0.70, 0.20, 0.09, 0.22, 0.68, 0.08, 0.15])
+    assert 0.04 <= tau <= 0.35
+    for var in ("C", "U", "R"):
+        assert mf[var]["Rendah"][1][2] < mf[var]["Sedang"][1][1] < mf[var]["Tinggi"][1][1]
+
+    b5 = B5TrainedRouter([2.0, 1.5, 1.0], -2.5, 0.5, [3000.0, 200.0, 100.0], 200.0)
+    think_lo, b_lo, _ = b5.predict(0.05, 0.05, 0.1)
+    think_hi, b_hi, _ = b5.predict(0.9, 0.9, 1.0)
+    assert think_lo is False and b_lo == 0
+    assert think_hi is True and 256 <= b_hi <= 8192
+
+
 def test_v4_27_rule_monotonicity_and_full_range_rescale() -> None:
     """E004 27-rule 3-tier-Risk Mamdani FIS is strictly monotonic and spans full [0, B_max]."""
     from fuzzythink.fis import RULES_V4

@@ -10,11 +10,11 @@
 
 <br>
 
-Proyek ini membangun **FuzzyThink**, sistem inferensi fuzzy (FIS) Mamdani yang memutuskan, untuk setiap pertanyaan, apakah Qwen3-4B perlu "berpikir" (mode *thinking*) dan berapa token penalaran yang boleh dipakai. Keputusan diambil dari tiga masukan yang murah dihitung: kompleksitas leksikal pertanyaan (C), ketidakpastian *draft* jawaban singkat model (U), dan risiko domain (R). Pertanyaan utamanya adalah apakah anggaran adaptif ini bisa menghemat token dibanding selalu berpikir penuh tanpa menurunkan akurasi secara signifikan. Pertanyaan ini dijawab dengan empat eksperimen berurutan (E001–E004) yang memakai model, *split*, *baseline*, dan protokol evaluasi yang sama, dan hanya berbeda pada desain FIS-nya.
+Proyek ini membangun **FuzzyThink**, sistem inferensi fuzzy (FIS) Mamdani yang memutuskan, untuk setiap pertanyaan, apakah Qwen3-4B perlu "berpikir" (mode *thinking*) dan berapa token penalaran yang boleh dipakai. Keputusan diambil dari tiga masukan yang murah dihitung: kompleksitas leksikal pertanyaan (C), ketidakpastian *draft* jawaban singkat model (U), dan risiko domain (R). Pertanyaan utamanya adalah apakah anggaran adaptif ini bisa menghemat token dibanding selalu berpikir penuh tanpa menurunkan akurasi secara signifikan, serta apakah logika fuzzy lebih baik daripada aturan tegas, pengklasifikasi terlatih, dan varian arsitektur alternatif. Pertanyaan ini dijawab melalui enam eksperimen berurutan (**E001–E006**: pengembangan FIS `E001–E004`, perbandingan *baseline* lanjutan `B4–B6` pada `E005`, serta studi ablasi penuh `(i)–(v)` dan penalaan GA pada `E006`) yang memakai model, *split*, dan protokol evaluasi yang sama.
 
 Final Project mata kuliah Kecerdasan Komputasional, semester 3 tahun ajaran 2025/2026, Departemen Teknik Informatika, Institut Teknologi Sepuluh Nopember.
 
-Notebook utama tersedia pada [`notebook/04_e004_3tier_risk_fis.ipynb`](notebook/04_e004_3tier_risk_fis.ipynb) (konfigurasi terbaik). Log semua eksperimen ada di [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
+Notebook utama tersedia pada [`notebook/04_e004_3tier_risk_fis.ipynb`](notebook/04_e004_3tier_risk_fis.ipynb) (konfigurasi Mamdani terbaik), [`notebook/05_e005_baselines_b4_b5_b6.ipynb`](notebook/05_e005_baselines_b4_b5_b6.ipynb) (*baseline* B4–B6), dan [`notebook/06_e006_ablations.ipynb`](notebook/06_e006_ablations.ipynb) (studi ablasi i–v & GA). Log semua eksperimen ada di [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
 
 ---
 
@@ -57,6 +57,8 @@ Notebook utama tersedia pada [`notebook/04_e004_3tier_risk_fis.ipynb`](notebook/
 - **Lebih baik dari anggaran tetap.** E004 menyamai akurasi B3_4096 (93,05%) dengan 260 token lebih sedikit, dan mengungguli B3_2048 sebesar +1,24 poin persentase (p = 0,015) dengan token yang hampir sama.
 - **Penghematan terbesar ada pada soal mudah.** ARC-Easy hemat 74,6% token dan GSM8K hemat 38,0%. MATH-500 hanya hemat 9,4%, dan pada AIME 2024 tidak ada penghematan sama sekali.
 - **Menghemat token belum tentu aman.** E002 menghemat paling banyak (35,5%) tetapi akurasinya turun signifikan dibanding B2 (p = 0,0005). Konfigurasi yang dipilih adalah yang hemat **dan** tidak turun signifikan.
+- **Mengungguli aturan tegas (B4), pengklasifikasi terlatih (B5), dan mode tanpa *budget forcing* (B6).** Pada E005, E004 secara ketat mendominasi B4 (92,24% @ 1.187,3 token), mengungguli regresi logistik + linear B5 secara signifikan (91,37% @ 833,1 token, McNemar p = 0,0010, AIME anjlok ke 26,67%), serta melampaui B6 tanpa kalimat penutup *budget forcing* (92,61% @ 1.546,2 token, AIME 43,33%).
+- **Risiko domain dan eskalasi adalah dua pilar paling krusial (E006).** Menghapus risiko domain R menjatuhkan akurasi ke 89,22% (−3,83 pp, p < 10⁻⁶, AIME 6,67%) dan mematikan eskalasi menjatuhkan akurasi ke 89,81% (−3,24 pp, p < 10⁻⁶). Sementara itu, FIS Takagi-Sugeno orde nol mencapai **93,64% @ 1.139,9 token** (−27,20% vs B2, McNemar p = 1,00 vs B2), dan penalaan GA menghemat 40,61% token namun menunjukkan *overfitting* ringan terhadap himpunan kalibrasi (92,13%, p = 0,0006 vs B2).
 
 Rincian angka ada di bagian [Hasil Eksperimen](#hasil-eksperimen).
 
@@ -105,6 +107,9 @@ Dataset diunduh dari Hugging Face: `allenai/ai2_arc`, `openai/gsm8k`, `HuggingFa
 | B1 | Selalu tanpa *thinking* (`/no_think`) |
 | B2 | Selalu *thinking* dengan anggaran B_max = 8.192 token |
 | B3_*B* | Selalu *thinking* dengan anggaran tetap *B* ∈ {512, 1.024, 2.048, 4.096} |
+| B4 | Aturan tegas (*crisp*) pada fitur yang sama: *thinking* penuh (B_max) jika C > 0,5 atau U > 0,5 |
+| B5 | Regresi logistik (mode) + regresi linear (anggaran) pada (C, U, R) dilatih ketat di 464 soal kalibrasi |
+| B6 | Qwen3 memutuskan sendiri: mode *thinking* standar hingga B_max tanpa kalimat penutup *budget forcing* |
 | FT | FuzzyThink: mode dan anggaran dipilih per pertanyaan oleh FIS |
 
 Jika anggaran habis, *thinking* dihentikan paksa (*budget forcing*): kalimat penutup ditambahkan, lalu `</think>`, dan model diminta langsung menulis jawaban.
@@ -135,6 +140,8 @@ Jika anggaran habis, *thinking* dihentikan paksa (*budget forcing*): kalimat pen
 | E002 | E001 | `02_e002_tuned_fis` | Kompleksitas disetel ulang (f1, f2, f_latex), rubrik risiko diperhalus, aturan 18 hasil penyetelan, keluaran diskalakan ulang, batas System 1 480 token, eskalasi pasca-*draft* (τ_direct 0,55 / τ_esc 0,38) |
 | E003 | E002 | `03_e003_fuzzy_or_budget` | Ketidakpastian *fuzzy-OR* max(U_draft, U_ans), ambang 0,40 / 0,18, anggaran tegas berdasarkan risiko (640–1.536 untuk R < 0,85, 4.096–8.192 untuk R ≥ 0,85) |
 | **E004** | E003 | `04_e004_3tier_risk_fis` | **Risiko domain tiga tingkat dan basis aturan monoton 27 aturan.** Soal cerita matematika mendapat anggaran 600–1.024, matematika simbolik/kode 8.192. |
+| **E005** | E004 | `05_e005_baselines_b4_b5_b6` | Perbandingan *baseline* lanjutan: aturan tegas `B4`, pengklasifikasi/regresor terlatih `B5` (kalibrasi saja), dan `B6` tanpa *budget forcing*. |
+| **E006** | E004 | `06_e006_ablations` | Studi ablasi penuh `(i)–(v)`: hapus `C`/`U`/`R`, fungsi keanggotaan Gauss, Takagi-Sugeno orde nol, eskalasi mati, dan penalaan GA (kalibrasi saja). |
 
 ### Evaluasi dan statistik
 
@@ -172,6 +179,41 @@ Akurasi / rerata token per soal.
 | AIME 2024 | 30 | 16,67% / 1.434,1 | 26,67% / 3.236,0 | 43,33% / 5.101,8 | 56,67% / 7.904,8 | **60,00% / 8.069,4** | −2,08% | 100% (10,0%) | 1,00 |
 
 Hasil B3_512 dan B3_1024, latensi, dan CI *bootstrap* lengkap ada di `output/E004_3tier_risk_fis/summary.csv`.
+
+### Perbandingan Baseline Lanjutan (E005: B4, B5, B6)
+
+Evaluasi pada 1.855 soal uji utama (`overall_main`) dan 30 soal AIME 2024 (`Qwen/Qwen3-4B`, `seed=42`). Seluruh parameter B5 dilatih ketat pada 464 soal kalibrasi.
+
+| Metode | ARC-Easy | GSM8K | MATH-500 | `overall_main` Acc / Tok | Hemat vs B2 | % *thinking* | p vs B2 | p vs E004 | AIME 2024 |
+|---|---|---|---|---|---:|---:|---:|---:|---:|
+| **B4** (Aturan tegas `C>0,5 \| U>0,5`) | 96,50% / 292,7 | 92,61% / 765,6 | 87,00% / 3.194,1 | 92,24% / 1.187,3 | 24,18% | 50,8% | <0,0001 | 0,133 | 56,67% |
+| **B5** (LogReg + LinReg pada C,U,R) | 96,25% / 68,2 | 93,08% / 615,8 | 82,00% / 2.171,4 | 91,37% / 833,1 | 46,79% | 47,6% | <0,0001 | **0,0010** | 26,67% |
+| **B6** (Tanpa *budget forcing*) | 97,00% / 611,7 | 94,12% / 1.155,9 | 84,25% / 3.510,1 | 92,61% / 1.546,2 | 1,26% | 100,0% | <0,0001 | 0,428 | 43,33% |
+| **FT (E004 Mamdani 27 aturan)** | **96,75% / 155,7** | **93,84% / 717,8** | **87,25% / 3.261,0** | **93,05% / 1.145,0** | **26,88%** | 56,3% | **0,182** | — | **60,00%** |
+
+- **B4 vs E004 (manfaat kekaburan):** E004 mendominasi aturan tegas B4 di kedua sumbu (+0,81 pp lebih akurat sekaligus 42 token lebih hemat).
+- **B5 vs E004 (aturan manusia vs model terlatih):** Regresi linear anggaran B5 gagal menggeneralisasi ke soal kompetisi (`math500` turun ke 82,00%, AIME anjlok ke 26,67%), sehingga E004 unggul signifikan (+1,68 pp, McNemar p = 0,0010) sekaligus tetap terbaca per aturan.
+- **B6 vs B2 & E004 (manfaat *budget forcing*):** Pada 54 soal tempat Qwen3 mencapai 8.192 token tanpa menutup `</think>`, kalimat penutup *budget forcing* menyelamatkan 24/54 jawaban benar (19/35 di MATH-500, 4/16 di AIME). Tanpa itu, akurasi B6 turun di bawah E004 (92,61% vs 93,05%) sambil menghabiskan 401 token lebih banyak.
+
+### Studi Ablasi dan Penalaan GA (E006)
+
+Setiap ablasi mengubah tepat satu komponen dari konfigurasi `E004` pada 1.855 soal uji utama + 30 AIME 2024:
+
+| Varian Ablasi | `overall_main` Acc | Rerata Token | Hemat vs B2 | % *thinking* (% esk.) | p vs B2 | p vs E004 | AIME 2024 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **E004 (Mamdani 27 aturan, penuh)** | **93,05%** | **1.145,0** | **26,88%** | 56,3% (14,2%) | 0,182 | — | **60,00%** |
+| (i) `Abl_no_C` (hapus kompleksitas C) | 93,53% | 1.204,9 | 23,05% | 69,7% (9,4%) | 0,755 | 0,289 | 53,33% |
+| (i) `Abl_no_U` (hapus U, tanpa *draft*) | 93,32% | 1.126,7 | 28,05% | 65,0% (0,0%) | 0,401 | 0,597 | 53,33% |
+| (i) `Abl_no_R` (hapus risiko domain R) | **89,22%** | 512,3 | 67,29% | 28,1% (5,9%) | **<0,0001** | **<0,0001** | **6,67%** |
+| (ii) `Abl_gauss` (keanggotaan Gauss) | 93,48% | 1.280,8 | 18,21% | 71,7% (7,4%) | 0,585 | 0,358 | 50,00% |
+| (iii) `Abl_sugeno0` (Sugeno orde nol) | **93,64%** | **1.139,9** | **27,20%** | 52,9% (13,8%) | **1,000** | 0,185 | 53,33% |
+| (iv) `Abl_no_esc` (eskalasi mati) | **89,81%** | 861,3 | 45,00% | 42,1% (0,0%) | **<0,0001** | **<0,0001** | 40,00% |
+| (v) `Abl_ga` (penalaan GA di kalibrasi) | 92,13% | 930,0 | **40,61%** | 32,3% (8,2%) | **0,0006** | 0,078 | 56,67% |
+
+- **Risiko domain R dan eskalasi adalah komponen tak tergantikan:** Menghapus `R` menjatuhkan akurasi `overall_main` sebesar −3,83 pp (`p < 10⁻⁶`) dan AIME ke 6,67%; mematikan eskalasi menjatuhkan `overall_main` sebesar −3,24 pp (`p < 10⁻⁶`, MATH-500 turun −13,0 pp).
+- **Sugeno orde nol sangat kuat secara numerik:** `Abl_sugeno0` mencapai **93,64%** (hanya 0,05 pp di bawah B2, McNemar `p = 1,000`) dengan penghematan 27,20% token dan tanpa grid defuzzifikasi *centroid*, sementara Mamdani `E004` lebih mudah dijelaskan secara linguistik dan unggul pada AIME 2024 (60,00% vs 53,33%).
+- **Fungsi Gauss memperboros token:** Ekor Gauss yang lebar mengaktifkan lebih banyak aturan *thinking* (71,7% vs 56,3%), sehingga menambah +136 token rata-rata dibanding trapesium/segitiga.
+- **Penalaan GA mengonfirmasi risiko *overfitting*:** GA menaikkan akurasi kalibrasi ke 95,04% @ 766 token, dan pada data uji menghemat 40,61% token namun menurunkan akurasi secara signifikan dibanding B2 (92,13%, `p = 0,0006`).
 
 ### Temuan
 
@@ -212,10 +254,13 @@ Saat dijalankan, webchat otomatis memuat `calibration.json` terbaru di `output/`
 │   ├── 01_e001_b1_b2_b3_ft.ipynb     E001: FIS awal dan semua baseline
 │   ├── 02_e002_tuned_fis.ipynb       E002: FIS dua tahap hasil kalibrasi
 │   ├── 03_e003_fuzzy_or_budget.ipynb E003: fuzzy-OR dan anggaran berbasis risiko
-│   └── 04_e004_3tier_risk_fis.ipynb  E004: risiko tiga tingkat, 27 aturan (terbaik)
+│   ├── 04_e004_3tier_risk_fis.ipynb  E004: risiko tiga tingkat, 27 aturan (terbaik)
+│   ├── 05_e005_baselines_b4_b5_b6.ipynb E005: baseline lanjutan B4 (crisp), B5 (LogReg+LinReg), B6
+│   └── 06_e006_ablations.ipynb       E006: studi ablasi (i–v) & penalaan GA
 ├── src/fuzzythink/
-│   ├── fis.py                    FIS Mamdani NumPy: fungsi keanggotaan, basis aturan v1/v2/v4, defuzzifikasi centroid
+│   ├── fis.py                    FIS Mamdani & Sugeno-0 NumPy: trap/tri/gauss, basis aturan v1/v2/v4
 │   ├── features.py               fitur leksikal, risiko domain, entropi token, parameter kalibrasi
+│   ├── baselines_ablations.py    implementasi B4–B6 dan penalaan GA berbasis kalibrasi
 │   ├── client.py                 FuzzyThinkEngine: prompt Qwen3, draft System 1, eskalasi, budget forcing, baseline
 │   ├── benchmarks.py             pemuat benchmark, split kalibrasi/uji, penilai jawaban, McNemar, bootstrap, Pareto AUC
 │   └── eval_runner.py            runner evaluasi async (EvalConfig, run_evaluation)
@@ -348,7 +393,7 @@ Secara bawaan *engine* memakai parameter FIS awal (E001). Untuk memakai konfigur
 
 ## Kesimpulan
 
-Pada Qwen3-4B, FIS Mamdani yang memakai sinyal murah (fitur leksikal, entropi 32 token pertama, dan risiko domain) dapat menghemat sekitar 27% token penalaran dibanding selalu berpikir penuh tanpa penurunan akurasi yang signifikan, dan lebih efisien daripada anggaran tetap. Penghematan terutama datang dari soal mudah dan soal cerita aritmetika. Soal matematika simbolik dan kompetisi tetap membutuhkan anggaran hampir penuh. E002 dan E003 menunjukkan bahwa penghematan yang lebih agresif menurunkan akurasi secara signifikan, sehingga batas penghematan pada kumpulan soal ini kira-kira berada di sekitar konfigurasi E004.
+Pada Qwen3-4B, FIS Mamdani yang memakai sinyal murah (fitur leksikal, entropi 32 token pertama, dan risiko domain tiga tingkat) menghemat **26,9% token** dibanding selalu berpikir penuh (B2) tanpa penurunan akurasi yang signifikan (93,05% vs 93,69%, p = 0,18), sekaligus mengungguli anggaran tetap (B3), aturan tegas (B4: 92,24%), pengklasifikasi/regresor terlatih pada fitur yang sama (B5: 91,37%, p = 0,0010), dan mode *thinking* tanpa *budget forcing* (B6: 92,61%). Studi ablasi (E006) membuktikan bahwa risiko domain R dan eskalasi System 1 → System 2 adalah dua pilar penentu akurasi, sementara varian Takagi-Sugeno orde nol bahkan menyamai akurasi B2 (93,64%, p = 1,00) dengan penghematan 27,2% token. Penghematan agresif (E002, penalaan GA) mencapai 35–41% tetapi menurunkan akurasi secara signifikan, sehingga titik keseimbangan terbaik berada pada konfigurasi E004 (Mamdani) dan varian Sugeno-0-nya.
 
 ---
 

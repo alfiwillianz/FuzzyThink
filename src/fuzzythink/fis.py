@@ -154,6 +154,43 @@ MF_SETS: dict[str, dict[str, dict[str, tuple[str, tuple[float, ...]]]]] = {
     "v4": MF_PARAMS_V4,
 }
 
+# Ablation (ii): Gaussian MFs matching E004 centers & spreads (mean, sigma)
+MF_PARAMS_V4_GAUSS: dict[str, dict[str, tuple[str, tuple[float, ...]]]] = {
+    "C": {
+        "Rendah": ("gauss", (0.0, 0.22)),
+        "Sedang": ("gauss", (0.50, 0.16)),
+        "Tinggi": ("gauss", (1.0, 0.22)),
+    },
+    "U": {
+        "Rendah": ("gauss", (0.0, 0.22)),
+        "Sedang": ("gauss", (0.50, 0.16)),
+        "Tinggi": ("gauss", (1.0, 0.22)),
+    },
+    "R": {
+        "Rendah": ("gauss", (0.15, 0.22)),
+        "Sedang": ("gauss", (0.70, 0.12)),
+        "Tinggi": ("gauss", (1.0, 0.10)),
+    },
+    "y": {
+        "Nol": ("gauss", (0.02, 0.025)),
+        "Pendek": ("gauss", (0.095, 0.03)),
+        "Sedang": ("gauss", (0.22, 0.06)),
+        "Panjang": ("gauss", (0.68, 0.12)),
+        "Sangat Panjang": ("gauss", (0.96, 0.08)),
+    },
+}
+
+MF_SETS["v4_gauss"] = MF_PARAMS_V4_GAUSS
+
+# Ablation (iii): Zero-order Takagi-Sugeno singleton consequents matching v4 output terms
+SUGENO0_SINGLETONS: dict[str, float] = {
+    "Nol": 0.02,
+    "Pendek": 0.095,
+    "Sedang": 0.22,
+    "Panjang": 0.68,
+    "Sangat Panjang": 0.96,
+}
+
 
 def trapmf(x: np.ndarray | float, a: float, b: float, c: float, d: float) -> np.ndarray:
     """Trapezoidal membership function handling vertical shoulder edges safely."""
@@ -181,6 +218,13 @@ def trimf(x: np.ndarray | float, a: float, b: float, c: float) -> np.ndarray:
     return trapmf(x, a, b, b, c)
 
 
+def gaussmf(x: np.ndarray | float, mean: float, sigma: float) -> np.ndarray:
+    """Gaussian membership function exp(-0.5 * ((x - mean) / sigma)^2)."""
+    arr = np.asarray(x, dtype=np.float64)
+    sig = max(float(sigma), 1e-6)
+    return np.exp(-0.5 * ((arr - float(mean)) / sig) ** 2)
+
+
 def eval_mf(x: np.ndarray | float, mf_type: str, params: tuple[float, ...]) -> np.ndarray:
     """Evaluate a named membership function specification."""
     if mf_type == "trap":
@@ -191,6 +235,10 @@ def eval_mf(x: np.ndarray | float, mf_type: str, params: tuple[float, ...]) -> n
         if len(params) != 3:
             raise ValueError(f"trimf requires 3 params, got {params}")
         return trimf(x, *params)
+    if mf_type == "gauss":
+        if len(params) != 2:
+            raise ValueError(f"gaussmf requires 2 params (mean, sigma), got {params}")
+        return gaussmf(x, *params)
     raise ValueError(f"Unsupported membership function type: {mf_type}")
 
 
@@ -265,7 +313,7 @@ class FISResult:
 
 
 class MamdaniFIS:
-    """Three-input, 18-rule Mamdani FIS for continuous thinking budget control."""
+    """Three-input Mamdani (or zero-order Sugeno) FIS for continuous thinking budget control."""
 
     def __init__(
         self,
@@ -276,6 +324,8 @@ class MamdaniFIS:
         rules: tuple[tuple[str, str, str, str], ...] | None = None,
         rule_set: str = "v1",
         rescale_output: bool = False,
+        inference_mode: str = "mamdani",
+        sugeno_singletons: dict[str, float] | None = None,
     ) -> None:
         self.b_max = int(b_max)
         self.tau = float(tau)
@@ -285,6 +335,10 @@ class MamdaniFIS:
         )
         self.rules = rules if rules is not None else RULE_SETS.get(rule_set, DEFAULT_RULES)
         self.rescale_output = bool(rescale_output)
+        if inference_mode not in ("mamdani", "sugeno0"):
+            raise ValueError(f"Unsupported inference_mode: {inference_mode}")
+        self.inference_mode = inference_mode
+        self.sugeno_singletons = sugeno_singletons or SUGENO0_SINGLETONS
 
         self.y_grid = np.linspace(0.0, 1.0, self.grid_points, dtype=np.float64)
         self._out_mfs: dict[str, np.ndarray] = {
@@ -299,6 +353,20 @@ class MamdaniFIS:
 
     def _raw_centroid(self, c: float, u: float, r: float) -> float:
         memberships = self.fuzzify(c, u, r)
+        if self.inference_mode == "sugeno0":
+            num = 0.0
+            den = 0.0
+            for c_term, u_term, r_term, out_term in self.rules:
+                alpha = min(
+                    memberships["C"][c_term],
+                    memberships["U"][u_term],
+                    memberships["R"][r_term],
+                )
+                if alpha > 0.0:
+                    num += alpha * float(self.sugeno_singletons[out_term])
+                    den += alpha
+            return num / den if den > 0.0 else 0.0
+
         mu_agg = np.zeros_like(self.y_grid, dtype=np.float64)
         for c_term, u_term, r_term, out_term in self.rules:
             alpha = min(
@@ -364,11 +432,16 @@ class MamdaniFIS:
 
         fired_rules.sort(key=lambda rule: (-rule.alpha, rule.rule_id))
 
-        denom = float(np.trapezoid(mu_agg, self.y_grid))
-        if denom > 0.0:
-            y_raw = float(np.trapezoid(self.y_grid * mu_agg, self.y_grid) / denom)
+        if self.inference_mode == "sugeno0":
+            num = sum(r.alpha * float(self.sugeno_singletons[r.out_term]) for r in fired_rules)
+            den = sum(r.alpha for r in fired_rules)
+            y_raw = float(num / den) if den > 0.0 else 0.0
         else:
-            y_raw = 0.0
+            denom = float(np.trapezoid(mu_agg, self.y_grid))
+            if denom > 0.0:
+                y_raw = float(np.trapezoid(self.y_grid * mu_agg, self.y_grid) / denom)
+            else:
+                y_raw = 0.0
 
         if self.rescale_output and self._y_max > self._y_min + 1e-9:
             y_star = float(np.clip((y_raw - self._y_min) / (self._y_max - self._y_min), 0.0, 1.0))

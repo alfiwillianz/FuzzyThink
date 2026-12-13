@@ -1,0 +1,19 @@
+{
+  "mode_coef": [
+    2.27691,
+    1.34926,
+    1.644886
+  ],
+  "mode_intercept": -3.014027,
+  "mode_threshold": 0.42,
+  "budget_coef": [
+    3919.15932,
+    167.220788,
+    -429.427987
+  ],
+  "budget_intercept": -121.5901,
+  "b_min": 256,
+  "b_max": 8192,
+  "cal_oof_acc": 0.943966,
+  "cal_oof_tok": 1214.38
+}

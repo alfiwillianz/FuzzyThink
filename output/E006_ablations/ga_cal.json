@@ -1,0 +1,305 @@
+{
+  "best_genome": [
+    0.62663,
+    0.23805,
+    0.66491,
+    0.15,
+    0.7266,
+    0.26802,
+    0.08231,
+    0.19042,
+    0.69153,
+    0.04194,
+    0.23355
+  ],
+  "mf_params": {
+    "C": {
+      "Rendah": [
+        "trap",
+        [
+          0.0,
+          0.0,
+          0.3109,
+          0.5766
+        ]
+      ],
+      "Sedang": [
+        "tri",
+        [
+          0.3886,
+          0.6266,
+          0.8647
+        ]
+      ],
+      "Tinggi": [
+        "trap",
+        [
+          0.6766,
+          0.8647,
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    "U": {
+      "Rendah": [
+        "trap",
+        [
+          0.0,
+          0.0,
+          0.4119,
+          0.6349
+        ]
+      ],
+      "Sedang": [
+        "tri",
+        [
+          0.5149,
+          0.6649,
+          0.8149
+        ]
+      ],
+      "Tinggi": [
+        "trap",
+        [
+          0.6949,
+          0.8149,
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    "R": {
+      "Rendah": [
+        "trap",
+        [
+          0.0,
+          0.0,
+          0.3669,
+          0.6766
+        ]
+      ],
+      "Sedang": [
+        "tri",
+        [
+          0.4586,
+          0.7266,
+          0.95
+        ]
+      ],
+      "Tinggi": [
+        "trap",
+        [
+          0.7766,
+          0.95,
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    "y": {
+      "Nol": [
+        "trap",
+        [
+          0.0,
+          0.0,
+          0.02,
+          0.0723
+        ]
+      ],
+      "Pendek": [
+        "tri",
+        [
+          0.0373,
+          0.0823,
+          0.1273
+        ]
+      ],
+      "Sedang": [
+        "tri",
+        [
+          0.1104,
+          0.1904,
+          0.2904
+        ]
+      ],
+      "Panjang": [
+        "tri",
+        [
+          0.5115,
+          0.6915,
+          0.8715
+        ]
+      ],
+      "Sangat Panjang": [
+        "trap",
+        [
+          0.78,
+          0.95,
+          1.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "tau_direct": 0.0419,
+  "tau_esc": 0.2335,
+  "cal_fitness": 0.930122,
+  "cal_acc": 0.950431,
+  "cal_mean_tok": 766.02,
+  "lam": 0.04,
+  "generations": 25,
+  "pop_size": 36,
+  "history": [
+    {
+      "gen": 0,
+      "best_fitness": 0.920269,
+      "best_cal_acc": 0.946121,
+      "best_cal_tok": 975.07
+    },
+    {
+      "gen": 1,
+      "best_fitness": 0.923276,
+      "best_cal_acc": 0.948276,
+      "best_cal_tok": 942.93
+    },
+    {
+      "gen": 2,
+      "best_fitness": 0.923689,
+      "best_cal_acc": 0.948276,
+      "best_cal_tok": 927.36
+    },
+    {
+      "gen": 3,
+      "best_fitness": 0.923689,
+      "best_cal_acc": 0.948276,
+      "best_cal_tok": 927.36
+    },
+    {
+      "gen": 4,
+      "best_fitness": 0.924205,
+      "best_cal_acc": 0.948276,
+      "best_cal_tok": 907.9
+    },
+    {
+      "gen": 5,
+      "best_fitness": 0.924601,
+      "best_cal_acc": 0.948276,
+      "best_cal_tok": 892.96
+    },
+    {
+      "gen": 6,
+      "best_fitness": 0.924601,
+      "best_cal_acc": 0.948276,
+      "best_cal_tok": 892.96
+    },
+    {
+      "gen": 7,
+      "best_fitness": 0.92651,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 902.24
+    },
+    {
+      "gen": 8,
+      "best_fitness": 0.92651,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 902.24
+    },
+    {
+      "gen": 9,
+      "best_fitness": 0.927531,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 863.75
+    },
+    {
+      "gen": 10,
+      "best_fitness": 0.928676,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 820.54
+    },
+    {
+      "gen": 11,
+      "best_fitness": 0.928676,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 820.54
+    },
+    {
+      "gen": 12,
+      "best_fitness": 0.928676,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 820.54
+    },
+    {
+      "gen": 13,
+      "best_fitness": 0.928676,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 820.54
+    },
+    {
+      "gen": 14,
+      "best_fitness": 0.928676,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 820.54
+    },
+    {
+      "gen": 15,
+      "best_fitness": 0.929161,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 802.24
+    },
+    {
+      "gen": 16,
+      "best_fitness": 0.929161,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 802.24
+    },
+    {
+      "gen": 17,
+      "best_fitness": 0.929349,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 795.16
+    },
+    {
+      "gen": 18,
+      "best_fitness": 0.929349,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 795.16
+    },
+    {
+      "gen": 19,
+      "best_fitness": 0.92947,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 790.58
+    },
+    {
+      "gen": 20,
+      "best_fitness": 0.929669,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 783.09
+    },
+    {
+      "gen": 21,
+      "best_fitness": 0.929669,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 783.09
+    },
+    {
+      "gen": 22,
+      "best_fitness": 0.92994,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 772.89
+    },
+    {
+      "gen": 23,
+      "best_fitness": 0.930058,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 768.4
+    },
+    {
+      "gen": 24,
+      "best_fitness": 0.930122,
+      "best_cal_acc": 0.950431,
+      "best_cal_tok": 766.02
+    }
+  ]
+}
