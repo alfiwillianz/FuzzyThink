@@ -180,23 +180,30 @@ Tiga temuan utama muncul dari perbandingan ini:
 @tbl-perbm dan @fig-perbm memperlihatkan bahwa penghematan E004 mengikuti tingkat kesulitan soal secara alami. Pada ARC-Easy, hanya 17,3% soal yang masuk mode _thinking_, memangkas token sebesar *74,55%* (155,7 vs 611,7 token) dan mempercepat latensi median $11","1 times$ (0,88 s vs 9,80 s) tanpa penurunan akurasi ($p=1","00$). Pada GSM8K, anggaran adaptif 600–1.024 memangkas token sebesar *37,96%* ($p=0","62$). Pada MATH-500, 80,3% soal tetap berpikir (hemat 9,39%, $p=0","21$), dan pada AIME 2024 seluruh soal mendapat anggaran penuh (60,00% vs B2 56,67%, $p=1","00$, naik $+26","7$ pp dari E001 yang memotong paksa 70% soal AIME).
 
 #cas-table(
-  caption: [Performa per _benchmark_ E004 dibanding B1 dan B2 (Akurasi / Rerata Token).],
+  caption: [Performa per _benchmark_ (Akurasi / Rerata Token) untuk seluruh _baseline_ (B1–B6), FuzzyThink E004 (Mamdani), dan varian Takagi-Sugeno orde nol (E006).],
   wide: true,
-  columns: (1.1fr, 0.45fr, 1fr, 1fr, 1.05fr, 0.75fr, 0.7fr),
-  align: (left, right, right, right, right, right, right),
-  header: ([Benchmark], [$n$], [B1], [B2 (8192)], [*FT (E004)*], [Hemat B2], [$p$ vs B2]),
-  [ARC-Easy], [400], [95,50% / 48,3], [97,00% / 611,7], [*96,75% / 155,7*], [*74,55%*], [1,000],
-  [GSM8K], [1.055], [90,71% / 203,0], [94,22% / 1.156,9], [*93,84% / 717,8*], [*37,96%*], [0,618],
-  [MATH-500], [400], [74,75% / 579,8], [89,00% / 3.598,8], [*87,25% / 3.261,0*], [9,39%], [0,210],
-  [`overall_main`], [1.855], [88,30% / 250,9], [93,69% / 1.565,9], [*93,05% / 1.145,0*], [*26,88%*], [0,182],
-  [AIME 2024], [30], [16,67% / 1.434,1], [56,67% / 7.904,8], [*60,00% / 8.069,4*], [$-2","08\%$], [1,000],
-  [`overall_all`], [1.885], [87,16% / 269,7], [93,10% / 1.666,8], [*92,52% / 1.255,2*], [*24,69%*], [0,242],
+  columns: (1.35fr, 1fr, 1fr, 1.05fr, 1.05fr),
+  align: (left, right, right, right, right),
+  header: ([Metode], [ARC-Easy ($n=400$)], [GSM8K ($n=1"."055$)], [MATH-500 ($n=400$)], [AIME 2024 ($n=30$)]),
+  [B1 (`/no_think`)], [95,50% / 48,3], [90,71% / 203,0], [74,75% / 579,8], [16,67% / 1.434,1],
+  [B3\_512], [97,50% / 539,2], [93,84% / 620,0], [79,50% / 1.069,9], [16,67% / 1.776,1],
+  [B3\_1024], [97,50% / 585,8], [93,93% / 847,6], [79,75% / 1.550,8], [16,67% / 2.323,5],
+  [B3\_2048], [97,00% / 606,6], [94,03% / 1.011,5], [80,75% / 2.174,1], [26,67% / 3.236,0],
+  [B3\_4096], [97,00% / 635,4], [94,31% / 1.122,3], [85,75% / 2.920,3], [43,33% / 5.101,8],
+  [B2 (Think 8192)], [97,00% / 611,7], [94,22% / 1.156,9], [89,00% / 3.598,8], [56,67% / 7.904,8],
+  table.hline(stroke: 0.3pt + luma(140)),
+  [B4 (Crisp rule)], [96,50% / 292,7], [92,61% / 765,6], [87,00% / 3.194,1], [56,67% / 7.936,8],
+  [B5 (LogReg + LinReg)], [96,25% / 68,2], [93,08% / 615,8], [82,00% / 2.171,4], [26,67% / 3.737,8],
+  [B6 (No budget forcing)], [97,00% / 611,7], [94,12% / 1.155,9], [84,25% / 3.510,1], [43,33% / 7.292,0],
+  table.hline(stroke: 0.3pt + luma(140)),
+  [*FT E004 (Mamdani)*], [*96,75% / 155,7*], [*93,84% / 717,8*], [*87,25% / 3.261,0*], [*60,00% / 8.069,4*],
+  [*Sugeno-0 (E006)*], [*97,25% / 143,7*], [*93,74% / 704,1*], [*89,75% / 3.285,5*], [*53,33% / 7.857,5*],
 ) <tbl-perbm>
 
 #cas-figure(
   image("figs/fig3_per_benchmark.png", width: 100%),
   wide: true,
-  caption: [Akurasi (a) dan rerata token (b) per _benchmark_ antara B1, B2, dan FuzzyThink E004. Penghematan terbesar terjadi pada ARC-Easy ($-74","6\%$) dan GSM8K ($-38","0\%$), sedangkan soal kompetisi mempertahankan kapasitas penuh.],
+  caption: [Akurasi (a) dan rerata token (b) per _benchmark_ untuk seluruh _baseline_ (B1, B3\_2048, B2, B4, B5, B6) serta FuzzyThink E004 (Mamdani) dan Sugeno-0. Penghematan terbesar terjadi pada ARC-Easy ($-74","6\%$) dan GSM8K ($-38","0\%$), sedangkan soal kompetisi mempertahankan kapasitas penuh.],
 ) <fig-perbm>
 
 == Studi Ablasi dan Penalaan GA (E006)
