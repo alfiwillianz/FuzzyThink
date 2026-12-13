@@ -53,7 +53,7 @@
         columns: columns,
         align: align,
         stroke: none,
-        inset: (x: 4pt, y: 3.5pt),
+        inset: (x: 4pt, y: 3pt),
         table.hline(stroke: 0.8pt + black),
         table.header(..header.map(h => strong(h))),
         table.hline(stroke: 0.45pt + black),
@@ -265,7 +265,7 @@
   // Bibliography styling
   show bibliography: it => {
     set text(size: 8pt)
-    set par(justify: true, leading: 0.48em, spacing: 0.4em, first-line-indent: 0pt)
+    set par(justify: true, leading: 0.44em, spacing: 0.30em, first-line-indent: 0pt)
     it
   }
 
