@@ -86,7 +86,13 @@ Karya terdekat di ranah logika fuzzy untuk LLM adalah Kashaniyan dan Jannesari @
 
 == Arsitektur Dua Tahap dan Pemakaian Ulang Draf
 
-Setiap kueri pengguna $q$ masuk ke Sistem 1 yang hanya melakukan komputasi ringan: mengekstraksi fitur teks $(C, R)$ dalam $<0","1$ ms dan meminta Qwen3 menulis draf awal $k=32$ token dalam mode `/no_think` beserta 20 _log-probability_ teratas untuk menghitung ketidakpastian draf $U_"draft"$. Selanjutnya FIS Mamdani menghitung keluaran tegas $y^* in [0, 1]$:
+@fig-arch mengilustrasikan alur kerja dua tahap FuzzyThink (konfigurasi E004). Setiap kueri pengguna $q$ masuk ke Sistem 1 yang hanya melakukan komputasi ringan: mengekstraksi fitur teks $(C, R)$ dalam $<0","1$ ms dan meminta Qwen3 menulis draf awal $k=32$ token dalam mode `/no_think` beserta 20 _log-probability_ teratas untuk menghitung ketidakpastian draf $U_"draft"$. Selanjutnya FIS Mamdani menghitung keluaran tegas $y^* in [0, 1]$:
+
+#cas-figure(
+  image("figs/fig0_architecture.png", width: 100%),
+  wide: true,
+  caption: [Arsitektur dua tahap FuzzyThink (E004): ekstraksi sinyal Sistem 1 $(C, U_"draft", R)$, pengendali FIS Mamdani 27 aturan, serta percabangan jalur cepat (pemakaian ulang draf 32 token + gerbang eskalasi _fuzzy-OR_) dan jalur lambat (mode _thinking_ Qwen3 dengan anggaran adaptif $B$ dan _budget forcing_).],
+) <fig-arch>
 - *Jalur cepat ($y^* < tau_"direct"$):* draf 32 token dilanjutkan langsung dari prefiksnya sendiri (berbagi KV-_cache_ dengan vLLM @kwon2023vllm) hingga batas aman 480 token. Setelah selesai, ketidakpastian penuh jawaban $U_"ans"$ dihitung dan digabungkan via _fuzzy-OR_ $U_"post" = max(U_"draft", U_"ans")$. Jika jawaban mencapai batas 480 token, kehilangan `\boxed{}` pada soal matematika, atau evaluasi ulang FIS menghasilkan $y^*_"post" >= tau_"esc"$, kueri dieskalasi ke Sistem 2.
 - *Jalur lambat ($y^* >= tau_"direct"$ atau tereskalasi):* Qwen3 masuk mode _thinking_ (`enable_thinking=True`) dengan batas anggaran $B$ token. Jika model menyelesaikan `</think>` sebelum $B$, tidak ada intervensi; jika menyentuh $B$, kalimat penutup singkat dan `</think>` disisipkan (_budget forcing_) lalu model melanjutkan ke jawaban akhir.
 
