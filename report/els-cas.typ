@@ -141,7 +141,7 @@
     ""
   }
 
-  let body-font = ("New Computer Modern", "Libertinus Serif", "DejaVu Serif", "Georgia")
+  let body-font = ("Georgia", "New Computer Modern", "Libertinus Serif", "DejaVu Serif")
 
   set document(title: if type(title) == str { title } else { "" })
   set text(font: body-font, size: 9pt, lang: lang)

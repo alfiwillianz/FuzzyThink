@@ -19,3 +19,6 @@ output/*/.cache/
 *.onnx
 *.gguf
 .env.local
+
+# Local font binaries
+report/fonts/
