@@ -4,15 +4,14 @@
   (
     name: "Muhammad Irzam Hafis F.",
     affiliations: ("a",),
-    corresponding: true,
     email: "5054251024@student.its.ac.id",
-    credit: "Conceptualization, Methodology, Experiments, Writing - Original draft",
+    credit: "Conceptualization, Methodology, Writing - Original draft",
   ),
   (
     name: "Benedictus Ryu Gunawan",
     affiliations: ("a",),
     email: "5054251001@student.its.ac.id",
-    credit: "Methodology, Software, Validation, Writing - Review & editing",
+    credit: "Methodology, Validation, Formal analysis, Writing - Review & editing",
   ),
   (
     name: "Evina Fitriyani",
@@ -23,14 +22,15 @@
   (
     name: "Malfino Muhammad W.",
     affiliations: ("a",),
+    corresponding: true,
     email: "5054251028@student.its.ac.id",
-    credit: "Software, Experiments, Investigation, Writing - Review & editing",
+    credit: "Conceptualization, Methodology, Software, Experiments, Writing - Original draft",
   ),
   (
     name: "Rayyan Muhtar Ali",
     affiliations: ("a",),
     email: "5054251051@student.its.ac.id",
-    credit: "Validation, Formal analysis, Visualization, Writing - Review & editing",
+    credit: "Validation, Investigation, Visualization, Writing - Review & editing",
   ),
 )
 
