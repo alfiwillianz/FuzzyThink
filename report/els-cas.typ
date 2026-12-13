@@ -73,7 +73,7 @@
 ) = {
   figure(
     kind: image,
-    placement: if wide { top } else { auto },
+    placement: if wide { top } else { none },
     scope: if wide { "parent" } else { "column" },
     caption: caption,
     body,
