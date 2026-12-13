@@ -5,32 +5,32 @@
     name: "Muhammad Irzam Hafis F.",
     affiliations: ("a",),
     email: "5054251024@student.its.ac.id",
-    credit: "Conceptualization, Methodology, Writing - Original draft",
+    credit: "Conceptualization, Software (MLOps & Experiment Pipeline), Experiments, Writing - Original draft",
   ),
   (
     name: "Benedictus Ryu Gunawan",
     affiliations: ("a",),
     email: "5054251001@student.its.ac.id",
-    credit: "Methodology, Validation, Formal analysis, Writing - Review & editing",
+    credit: "Software (Backend API), Validation, Writing - Review & editing",
   ),
   (
     name: "Evina Fitriyani",
     affiliations: ("a",),
     email: "5054251013@student.its.ac.id",
-    credit: "Software (Frontend/Webchat), Data curation, Visualization, Writing - Review & editing",
+    credit: "Software (Frontend/Webchat), Visualization, Writing - Review & editing",
   ),
   (
     name: "Malfino Muhammad W.",
     affiliations: ("a",),
     corresponding: true,
     email: "5054251028@student.its.ac.id",
-    credit: "Conceptualization, Methodology, Software, Experiments, Writing - Original draft",
+    credit: "Conceptualization, Methodology, Software (AI Backend & Inference Engine), Experiments, Writing - Original draft",
   ),
   (
     name: "Rayyan Muhtar Ali",
     affiliations: ("a",),
     email: "5054251051@student.its.ac.id",
-    credit: "Validation, Investigation, Visualization, Writing - Review & editing",
+    credit: "Methodology (Fuzzy Logic & Rule Base), Formal analysis, Validation, Writing - Review & editing",
   ),
 )
 
