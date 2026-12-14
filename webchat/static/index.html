@@ -1,692 +1,414 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FuzzyThink — Adaptive Qwen3 Webchat &amp; Mamdani FIS Inspector</title>
-  <style>
-    :root {
-      --bg: #0f1219;
-      --panel: #161b26;
-      --panel-2: #1d2433;
-      --border: #2a3347;
-      --text: #e6edf7;
-      --muted: #93a1b8;
-      --accent: #58d68d;
-      --accent-2: #5dade2;
-      --warn: #f5b041;
-      --danger: #ec7063;
-      --purple: #af7ac5;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: var(--sans);
-      background: var(--bg);
-      color: var(--text);
-      height: 100vh;
-      display: grid;
-      grid-template-columns: 340px 1fr;
-      overflow: hidden;
-    }
-    aside {
-      background: var(--panel);
-      border-right: 1px solid var(--border);
-      padding: 16px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    main {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
-    }
-    header {
-      padding: 12px 20px;
-      border-bottom: 1px solid var(--border);
-      background: var(--panel);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.2px; }
-    .badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--muted);
-    }
-    .badge.ok { border-color: #2ecc7166; color: var(--accent); background: #2ecc7118; }
-    .badge.warn { border-color: #f5b04166; color: var(--warn); background: #f5b04118; }
-    .badge.err { border-color: #ec706366; color: var(--danger); background: #ec706318; }
-    .badge.blue { border-color: #5dade266; color: var(--accent-2); background: #5dade218; }
-    .badge.purple { border-color: #af7ac566; color: var(--purple); background: #af7ac518; }
-
-    .card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .card h2 {
-      margin: 0 0 10px 0;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--muted);
-    }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    input[type="text"], input[type="number"], select, textarea {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 7px 9px;
-      font-size: 13px;
-      font-family: inherit;
-    }
-    input[type="range"] { width: 100%; accent-color: var(--accent); }
-    .row { display: flex; gap: 8px; align-items: center; }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .field { margin-bottom: 9px; }
-    .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 6px 0; cursor: pointer; }
-    button {
-      background: var(--accent);
-      color: #0b1410;
-      border: none;
-      border-radius: 7px;
-      padding: 8px 13px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    button:hover { filter: brightness(1.06); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.secondary {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    #samples {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      padding: 10px 20px;
-      border-bottom: 1px solid var(--border);
-      background: #121620;
-    }
-    .chip {
-      font-size: 12px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      cursor: pointer;
-    }
-    .chip:hover { border-color: var(--accent); color: var(--accent); }
-
-    #messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .msg-user {
-      align-self: flex-end;
-      max-width: 75%;
-      background: #1f334a;
-      border: 1px solid #355980;
-      padding: 10px 14px;
-      border-radius: 12px 12px 2px 12px;
-      white-space: pre-wrap;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-    .compare-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 12px;
-      width: 100%;
-    }
-    .msg-assistant {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .msg-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .answer-body {
-      white-space: pre-wrap;
-      font-size: 14px;
-      line-height: 1.55;
-      color: var(--text);
-    }
-    details {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-    details summary {
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      user-select: none;
-    }
-    .trace-pre {
-      margin: 8px 0 0 0;
-      font-family: var(--mono);
-      font-size: 12px;
-      color: #b7c3d6;
-      white-space: pre-wrap;
-      max-height: 260px;
-      overflow-y: auto;
-      line-height: 1.45;
-    }
-    .meter-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 8px 0;
-    }
-    .meter {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 8px;
-    }
-    .meter-bar {
-      height: 6px;
-      background: #0b0e14;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 4px;
-    }
-    .meter-fill { height: 100%; background: var(--accent); border-radius: 999px; }
-    .rules-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
-    .rule-item {
-      display: grid;
-      grid-template-columns: 1fr 54px;
-      gap: 8px;
-      font-size: 11px;
-      font-family: var(--mono);
-      align-items: center;
-    }
-
-    #composer {
-      padding: 12px 20px;
-      border-top: 1px solid var(--border);
-      background: var(--panel);
-      display: flex;
-      gap: 10px;
-      align-items: flex-end;
-    }
-    #promptInput {
-      flex: 1;
-      resize: none;
-      min-height: 44px;
-      max-height: 140px;
-      line-height: 1.4;
-    }
-    svg.fis-svg {
-      width: 100%;
-      height: auto;
-      background: #0c1018;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      display: block;
-    }
-    .mono { font-family: var(--mono); }
-    .small { font-size: 11px; color: var(--muted); }
-  </style>
+  <title>FuzzyThink — Kontrol Penalaran Adaptif</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-  <aside>
-    <div class="card">
-      <h2>Backend &amp; Mode</h2>
-      <div class="row-between" style="margin-bottom:8px;">
-        <span class="small">LLM Backend</span>
-        <span id="healthBadge" class="badge">Checking...</span>
-      </div>
-      <div class="field">
-        <label for="baseUrlInput">OpenAI-Compatible Base URL</label>
-        <input id="baseUrlInput" type="text" value="http://127.0.0.1:8000/v1" />
-      </div>
-      <div class="field">
-        <label for="modelInput">Model ID</label>
-        <input id="modelInput" type="text" value="Qwen/Qwen3-4B" />
-      </div>
-      <label class="check-row">
-        <input id="mockToggle" type="checkbox" />
-        <span>CPU-only Mock Mode (no GPU needed)</span>
-      </label>
-      <div class="field" style="margin-top:8px;">
-        <label for="methodSelect">Active Control Mode</label>
-        <select id="methodSelect">
-          <option value="FT" selected>FT — FuzzyThink (Mamdani FIS + Escalation)</option>
-          <option value="B1">B1 — Always Non-Thinking (/no_think)</option>
-          <option value="B2">B2 — Always Thinking (B = 8192)</option>
-          <option value="B3_512">B3 — Fixed Budget (B = 512)</option>
-          <option value="B3_1024">B3 — Fixed Budget (B = 1024)</option>
-          <option value="B3_2048">B3 — Fixed Budget (B = 2048)</option>
-          <option value="B3_4096">B3 — Fixed Budget (B = 4096)</option>
-        </select>
-      </div>
-      <label class="check-row">
-        <input id="compareToggle" type="checkbox" />
-        <span>Side-by-Side Compare (B1 vs FT vs B2)</span>
-      </label>
-    </div>
-
-    <div class="card">
-      <h2>FIS Parameters</h2>
-      <div class="field">
-        <div class="row-between">
-          <label for="tauSlider">Thinking Threshold &tau;</label>
-          <span id="tauVal" class="mono small">0.12</span>
-        </div>
-        <input id="tauSlider" type="range" min="0" max="0.50" step="0.01" value="0.12" />
-      </div>
-      <div class="field">
-        <div class="row-between">
-          <label for="thetaInput">Escalation Entropy &theta;</label>
-          <span class="small">90th pct cal</span>
-        </div>
-        <input id="thetaInput" type="number" step="0.01" min="0" max="5" value="0.55" />
-      </div>
-      <div class="field">
-        <label for="bmaxInput">Max Thinking Budget B_max</label>
-        <input id="bmaxInput" type="number" step="256" min="512" max="16384" value="8192" />
-      </div>
-      <label class="check-row">
-        <input id="escToggle" type="checkbox" checked />
-        <span>Enable System 1 &rarr; System 2 Escalation</span>
-      </label>
-      <div class="row" style="margin-top:8px;">
-        <button id="saveCfgBtn" style="flex:1;">Apply Settings</button>
-        <button id="refreshHealthBtn" class="secondary">Ping</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Interactive Mamdani FIS Sandbox</h2>
-      <div class="field">
-        <div class="row-between"><label>Complexity C</label><span id="sbCVal" class="mono small">0.50</span></div>
-        <input id="sbC" type="range" min="0" max="1" step="0.01" value="0.50" />
-      </div>
-      <div class="field">
-        <div class="row-between"><label>Uncertainty U</label><span id="sbUVal" class="mono small">0.50</span></div>
-        <input id="sbU" type="range" min="0" max="1" step="0.01" value="0.50" />
-      </div>
-      <div class="field">
-        <div class="row-between"><label>Domain Risk R</label><span id="sbRVal" class="mono small">0.80</span></div>
-        <input id="sbR" type="range" min="0" max="1" step="0.01" value="0.80" />
-      </div>
-      <div id="sandboxSvgWrap"></div>
-      <div id="sandboxSummary" class="mono small" style="margin-top:6px;"></div>
-    </div>
-  </aside>
-
-  <main>
-    <header>
-      <div class="brand">
-        <h1>FuzzyThink Local Webchat</h1>
-        <span class="badge ok">System 1 Mamdani FIS</span>
-        <span id="modelPill" class="badge blue mono">Qwen/Qwen3-4B</span>
-      </div>
-      <div class="row">
-        <button id="clearBtn" class="secondary">Clear Chat</button>
-      </div>
-    </header>
-
-    <div id="samples">
-      <span class="small" style="align-self:center;">Try:</span>
-      <span class="chip" data-q="What is the capital of France?">Fact: Capital of France</span>
-      <span class="chip" data-q="Which gas do plants absorb from the atmosphere during photosynthesis? (A) Oxygen (B) Nitrogen (C) Carbon dioxide (D) Hydrogen">ARC-Easy Science</span>
-      <span class="chip" data-q="Janet's ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?">GSM8K Math</span>
-      <span class="chip" data-q="Find the number of positive integers n <= 1000 such that n^2 + 1 is divisible by 5 and n is not divisible by 3.">Hard Algebra/Number Theory</span>
-      <span class="chip" data-q="Write a Python function implementing Dijkstra's shortest path algorithm with a binary heap and analyze its time complexity.">Code: Dijkstra</span>
-    </div>
-
-    <div id="messages">
-      <div class="msg-assistant">
-        <div class="msg-meta">
-          <span class="badge ok">Ready</span>
-          <span class="small">Local-hostable FuzzyThink controller for RTX 5060 Ti (vLLM / llama.cpp)</span>
-        </div>
-        <div class="answer-body">Ask a question below to see how FuzzyThink computes lexical complexity <b>C</b>, System 1 draft entropy <b>U</b> (from 32 tokens of <code>/no_think</code>), and domain risk <b>R</b>, evaluates the 18-rule Mamdani FIS in &lt;1 ms, and either reuses the fast System 1 draft or allocates a continuous System 2 thinking budget <code>B = round(y* &middot; B_max)</code>. Toggle <b>Side-by-Side Compare</b> to compare B1, FT, and B2 live.</div>
-      </div>
-    </div>
-
-    <div id="composer">
-      <textarea id="promptInput" rows="2" placeholder="Ask anything... (Enter to send, Shift+Enter for newline)"></textarea>
-      <button id="sendBtn">Send</button>
-    </div>
-  </main>
-
-  <script>
-    let outputMfs = null;
-    let chatHistory = [];
-
-    function escHtml(s) {
-      return String(s ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function renderDefuzzSvg(fis, mfs) {
-      const w = 310, h = 115, padL = 26, padR = 10, padT = 10, padB = 22;
-      const pw = w - padL - padR, ph = h - padT - padB;
-      const sx = (y) => padL + y * pw;
-      const sy = (mu) => padT + (1 - mu) * ph;
-
-      const termColors = {
-        "Nol": "#5dade2",
-        "Pendek": "#58d68d",
-        "Sedang": "#f5b041",
-        "Panjang": "#eb984e",
-        "Sangat Panjang": "#ec7063",
-      };
-
-      let paths = "";
-      if (mfs && mfs.y && mfs.terms) {
-        for (const [term, vals] of Object.entries(mfs.terms)) {
-          const pts = mfs.y.map((yv, i) => `${sx(yv).toFixed(1)},${sy(vals[i]).toFixed(1)}`).join(" ");
-          paths += `<polyline fill="none" stroke="${termColors[term] || "#777"}" stroke-opacity="0.45" stroke-width="1.2" points="${pts}" />`;
-        }
-      }
-
-      let aggPoly = "";
-      if (fis && fis.curve && fis.curve.y) {
-        const cy = fis.curve.y, cm = fis.curve.mu_agg;
-        const pts = [`${sx(0).toFixed(1)},${sy(0).toFixed(1)}`]
-          .concat(cy.map((yv, i) => `${sx(yv).toFixed(1)},${sy(cm[i]).toFixed(1)}`))
-          .concat([`${sx(1).toFixed(1)},${sy(0).toFixed(1)}`])
-          .join(" ");
-        aggPoly = `<polygon points="${pts}" fill="#58d68d" fill-opacity="0.32" stroke="#58d68d" stroke-width="1.8" />`;
-      }
-
-      const tauX = sx(fis.tau ?? 0.12).toFixed(1);
-      const yStarX = sx(fis.y_star ?? 0).toFixed(1);
-
-      return `
-        <svg class="fis-svg" viewBox="0 0 ${w} ${h}">
-          <line x1="${padL}" y1="${sy(0)}" x2="${w - padR}" y2="${sy(0)}" stroke="#3a465e" stroke-width="1" />
-          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${sy(0)}" stroke="#3a465e" stroke-width="1" />
-          ${paths}
-          ${aggPoly}
-          <line x1="${tauX}" y1="${padT}" x2="${tauX}" y2="${sy(0)}" stroke="#ec7063" stroke-dasharray="3,2" stroke-width="1.2" />
-          <line x1="${yStarX}" y1="${padT}" x2="${yStarX}" y2="${sy(0)}" stroke="#ffffff" stroke-width="1.8" />
-          <circle cx="${yStarX}" cy="${sy(0)}" r="3" fill="#ffffff" />
-          <text x="${padL}" y="${h - 6}" fill="#93a1b8" font-size="9">0.0</text>
-          <text x="${sx(0.5) - 8}" y="${h - 6}" fill="#93a1b8" font-size="9">0.5</text>
-          <text x="${w - padR - 14}" y="${h - 6}" fill="#93a1b8" font-size="9">1.0</text>
-          <text x="${Math.min(w - 58, Number(tauX) + 3)}" y="${padT + 9}" fill="#ec7063" font-size="9">&tau;=${(fis.tau ?? 0.12).toFixed(2)}</text>
-          <text x="${Math.min(w - 58, Number(yStarX) + 3)}" y="${padT + 20}" fill="#ffffff" font-size="9">y*=${(fis.y_star ?? 0).toFixed(3)}</text>
-        </svg>
-      `;
-    }
-
-    function modeBadge(r) {
-      if (r.method !== "FT") return `<span class="badge blue">${escHtml(r.method)}</span>`;
-      if (r.mode === "non_thinking") return `<span class="badge ok">FT &middot; System 1 Fast</span>`;
-      if (r.mode === "escalated_thinking") return `<span class="badge warn">FT &middot; Escalated S1&rarr;S2</span>`;
-      return `<span class="badge purple">FT &middot; System 2 Adaptive</span>`;
-    }
-
-    function renderAssistantCard(r) {
-      const budgetPill = r.budget > 0
-        ? `<span class="badge mono">Think ${r.think_tokens}/${r.budget} tok${r.budget_forced ? " (capped)" : ""}</span>`
-        : `<span class="badge mono">Think 0 tok</span>`;
-      const yPill = r.y_star !== null && r.y_star !== undefined
-        ? `<span class="badge mono">y*=${Number(r.y_star).toFixed(3)}</span>`
-        : "";
-
-      let thinkBlock = "";
-      if (r.thinking) {
-        thinkBlock = `
-          <details>
-            <summary>System 2 Reasoning Trace (${r.think_tokens} tokens)</summary>
-            <pre class="trace-pre">${escHtml(r.thinking)}</pre>
-          </details>
-        `;
-      }
-
-      let fisBlock = "";
-      if (r.fis) {
-        const rulesHtml = (r.fis.fired_rules || []).slice(0, 6).map((rule) => `
-          <div class="rule-item">
-            <span>${escHtml(rule.description)}</span>
-            <span style="text-align:right;color:var(--accent);">&alpha;=${Number(rule.alpha).toFixed(2)}</span>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-logo">
+          <div class="logo-hexagon">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 2L32 10V26L18 34L4 26V10L18 2Z" fill="url(#logoGrad)" stroke="#93A5FF" stroke-width="1.5"/>
+              <path d="M13 12H24M13 18H21M13 12V25" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="logoGrad" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#6C63FF"/>
+                  <stop offset="1" stop-color="#3B82F6"/>
+                </linearGradient>
+              </defs>
+            </svg>
           </div>
-        `).join("");
-        const dom = r.features ? `${r.features.domain_label} (raw=${r.features.r_raw})` : "";
-        const lex = r.features && r.features.norm_lexical
-          ? `f1=${r.features.norm_lexical.f1_log_len}, f2=${r.features.norm_lexical.f2_math_ops}, f3=${r.features.norm_lexical.f3_reasoning_cues}, f4=${r.features.norm_lexical.f4_conditions}`
-          : "";
-        fisBlock = `
-          <details open>
-            <summary>Mamdani FIS Explainability (C=${Number(r.c).toFixed(2)}, U=${Number(r.u).toFixed(2)}, R=${Number(r.r).toFixed(2)} &rarr; B=${r.budget})</summary>
-            <div class="meter-grid">
-              <div class="meter">
-                <div class="row-between small"><span>Complexity C</span><span class="mono">${Number(r.c).toFixed(2)}</span></div>
-                <div class="meter-bar"><div class="meter-fill" style="width:${(r.c * 100).toFixed(1)}%;background:var(--accent-2);"></div></div>
+          <div class="brand-text">
+            <span class="brand-name">Fuzzy<span class="accent-text">Think</span></span>
+            <span class="brand-sub" data-i18n="brandSub">Kontrol Penalaran Adaptif</span>
+          </div>
+        </div>
+
+        <nav class="nav-menu">
+          <button class="nav-item active" data-nav="beranda">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <span data-i18n="navHome">Beranda</span>
+          </button>
+
+          <button class="nav-item" data-nav="riwayat">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              <circle cx="9" cy="10" r="1" fill="currentColor"/>
+              <circle cx="12" cy="10" r="1" fill="currentColor"/>
+              <circle cx="15" cy="10" r="1" fill="currentColor"/>
+            </svg>
+            <span data-i18n="navHistory">Riwayat Chat</span>
+            <span class="nav-count" id="historyCount">0</span>
+          </button>
+
+          <button class="nav-item" data-nav="sandbox">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="14" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span data-i18n="navSandbox">FIS Sandbox</span>
+          </button>
+
+          <button class="nav-item" id="openSettingsBtn" data-nav="pengaturan">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span data-i18n="navSettings">Pengaturan</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="status-card">
+          <div class="status-title" data-i18n="sysStatus">Status Sistem</div>
+          <div class="status-row">
+            <span class="status-dot" id="sidebarDot"></span>
+            <span class="status-label" id="sidebarStatusText">...</span>
+          </div>
+          <div class="status-model">Model: <span id="modelPill" class="mono">Qwen/Qwen3-4B</span></div>
+          <svg class="pulse-wave" viewBox="0 0 200 32" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="pulseFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6C63FF" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#6C63FF" stop-opacity="0.0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,22 Q25,22 45,16 T90,14 T135,19 T175,8 L200,12 L200,32 L0,32 Z" fill="url(#pulseFill)"/>
+            <path d="M0,22 Q25,22 45,16 T90,14 T135,19 T175,8 L200,12" fill="none" stroke="#7C74FF" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div class="sidebar-controls">
+          <div class="control-row">
+            <div class="control-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2">
+                <circle cx="12" cy="12" r="5"/>
+                <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+              </svg>
+              <span data-i18n="themeLabel">Mode Tampilan</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="themeToggle" checked />
+              <span class="slider-pill"></span>
+            </label>
+          </div>
+
+          <div class="control-row">
+            <span class="control-label muted" data-i18n="langLabel">Bahasa</span>
+            <select id="langSelect" class="lang-select">
+              <option value="ID" selected>ID</option>
+              <option value="EN">EN</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">&#9776;</button>
+          <div class="active-mode-pill">
+            <span class="small muted" data-i18n="controlModeLabel">Mode Kontrol:</span>
+            <select id="methodSelect" class="inline-select">
+              <option value="FT" data-i18n="mFT" selected>FT — FuzzyThink (otomatis)</option>
+              <option value="B1" data-i18n="mB1">B1 — Selalu langsung jawab</option>
+              <option value="B2" data-i18n="mB2">B2 — Selalu mikir (B = 8192)</option>
+              <option value="B3_512" data-i18n="mB3_512">B3 — Budget tetap (512)</option>
+              <option value="B3_1024" data-i18n="mB3_1024">B3 — Budget tetap (1024)</option>
+              <option value="B3_2048" data-i18n="mB3_2048">B3 — Budget tetap (2048)</option>
+              <option value="B3_4096" data-i18n="mB3_4096">B3 — Budget tetap (4096)</option>
+            </select>
+          </div>
+          <label class="compare-pill">
+            <input id="compareToggle" type="checkbox" />
+            <span data-i18n="compareLabel">Bandingkan (B1 vs FT vs B2)</span>
+          </label>
+        </div>
+
+        <div class="topbar-right">
+          <div class="status-pill">
+            <span class="dot" id="healthDot"></span>
+            <span id="healthBadge">...</span>
+            <span class="divider">|</span>
+            <span class="version">v1.0.0</span>
+          </div>
+          <button class="icon-btn" id="quickThemeBtn" title="Tema / Theme">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+          <div class="avatar-circle" title="Vina — FuzzyThink User">V</div>
+        </div>
+      </header>
+
+      <section class="hero-section">
+        <div class="hero-accent-line"></div>
+        <div class="hero-content">
+          <p class="hero-kicker" data-i18n="heroKicker">Halo, Selamat Datang di</p>
+          <h1 class="hero-title">Fuzzy<span class="accent-text">Think</span></h1>
+          <p class="hero-subtitle" data-i18n="heroSubtitle">Kontrol otomatis kapan Qwen3 perlu mikir, dan berapa token jatahnya.</p>
+        </div>
+      </section>
+
+      <section class="feature-grid">
+        <div class="feature-card" data-preset="Jelaskan bagaimana cara kerja Logika Fuzzy Mamdani pada FuzzyThink dalam menentukan budget berpikir.">
+          <div class="feature-icon purple">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3v18M5 8l7-3 7 3M5 8l-2 6h4l-2-6zm14 0l-2 6h4l-2-6z"/>
+            </svg>
+          </div>
+          <div class="feature-info">
+            <h3 data-i18n="feat1Title">Logika Fuzzy</h3>
+            <p data-i18n="feat1Desc">Atur C (kompleksitas), U (ketidakpastian), R (risiko) → skor y*</p>
+          </div>
+          <span class="feature-arrow">&rarr;</span>
+        </div>
+
+        <div class="feature-card" data-preset="Janet's ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?">
+          <div class="feature-icon blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="20" x2="18" y2="10"/>
+              <line x1="12" y1="20" x2="12" y2="4"/>
+              <line x1="6" y1="20" x2="6" y2="14"/>
+            </svg>
+          </div>
+          <div class="feature-info">
+            <h3 data-i18n="feat2Title">Analisis Cerdas</h3>
+            <p data-i18n="feat2Desc">Alokasi token adaptif sesuai tingkat kesulitan soal</p>
+          </div>
+          <span class="feature-arrow">&rarr;</span>
+        </div>
+
+        <div class="feature-card" data-preset="Write a Python function implementing Dijkstra's shortest path algorithm with a binary heap and analyze its time complexity.">
+          <div class="feature-icon indigo">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
+              <path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
+            </svg>
+          </div>
+          <div class="feature-info">
+            <h3 data-i18n="feat3Title">Berbasis AI</h3>
+            <p data-i18n="feat3Desc">Routing System 1 &amp; System 2 untuk Qwen 3-4B</p>
+          </div>
+          <span class="feature-arrow">&rarr;</span>
+        </div>
+      </section>
+
+      <section class="workspace-grid">
+        <!-- LEFT: CHAT PANEL -->
+        <div class="panel chat-panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="chat-header-icon">•••</span>
+              <h2 data-i18n="chatTitle">Chat dengan FuzzyThink</h2>
+            </div>
+            <button id="clearBtn" class="btn-ghost-danger">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+              <span data-i18n="clearChat">Hapus Chat</span>
+            </button>
+          </div>
+
+          <div id="messages" class="messages-area">
+            <div class="welcome-bubble">
+              <div class="bot-avatar">
+                <svg viewBox="0 0 36 36" fill="none">
+                  <path d="M18 2L32 10V26L18 34L4 26V10L18 2Z" fill="#3B368C" stroke="#7C74FF" stroke-width="1.5"/>
+                  <path d="M13 12H24M13 18H21M13 12V25" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
               </div>
-              <div class="meter">
-                <div class="row-between small"><span>Uncertainty U</span><span class="mono">${Number(r.u).toFixed(2)}</span></div>
-                <div class="meter-bar"><div class="meter-fill" style="width:${(r.u * 100).toFixed(1)}%;background:var(--warn);"></div></div>
-              </div>
-              <div class="meter">
-                <div class="row-between small"><span>Domain Risk R</span><span class="mono">${Number(r.r).toFixed(2)}</span></div>
-                <div class="meter-bar"><div class="meter-fill" style="width:${(r.r * 100).toFixed(1)}%;background:var(--danger);"></div></div>
+              <div class="bubble-content">
+                <p>Hallo! 👋 Saya <strong>FuzzyThink</strong>, asisten AI cerdas Anda.</p>
+                <p class="bubble-follow">Apa yang ingin Anda tanyakan hari ini? <span class="msg-time" id="welcomeTime"></span></p>
               </div>
             </div>
-            <div class="small mono" style="margin-bottom:6px;">Domain: ${escHtml(dom)} | Lexical norm: ${escHtml(lex)} | Draft H=${r.draft_entropy ?? "-"}</div>
-            ${renderDefuzzSvg(r.fis, outputMfs)}
-            <div class="rules-list">${rulesHtml}</div>
-          </details>
-        `;
-      }
-
-      return `
-        <div class="msg-assistant">
-          <div class="msg-meta">
-            ${modeBadge(r)}
-            <span class="badge mono">${r.total_tokens} total tok</span>
-            ${budgetPill}
-            ${yPill}
-            <span class="badge mono">${Number(r.latency_s).toFixed(2)}s</span>
           </div>
-          ${thinkBlock}
-          <div class="answer-body">${escHtml(r.answer)}</div>
-          ${fisBlock}
+
+          <div class="composer-wrapper">
+            <div class="composer-box">
+              <button type="button" class="attach-btn" data-i18n-title="quickMathTitle" title="Contoh soal matematika cepat" id="quickMathBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                </svg>
+              </button>
+              <textarea id="promptInput" rows="1" data-i18n-placeholder="placeholder" placeholder="Ketik pesan Anda di sini..."></textarea>
+              <button id="sendBtn" class="send-btn" title="Kirim">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <line x1="22" y1="2" x2="11" y2="13"/>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="suggestion-chips" id="samples">
+              <button class="chip" data-i18n="chipFact" data-q="What is the capital of France?">Fakta: ibu kota Prancis</button>
+              <button class="chip" data-i18n="chipSci" data-q="Which gas do plants absorb from the atmosphere during photosynthesis? (A) Oxygen (B) Nitrogen (C) Carbon dioxide (D) Hydrogen">Sains: fotosintesis</button>
+              <button class="chip" data-i18n="chipMath" data-q="Janet's ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?">Soal cerita (GSM8K)</button>
+              <button class="chip" data-i18n="chipHard" data-q="Find the number of positive integers n &lt;= 1000 such that n^2 + 1 is divisible by 5 and n is not divisible by 3.">Matematika sulit</button>
+              <button class="chip" data-i18n="chipCode" data-q="Write a Python function implementing Dijkstra's shortest path algorithm with a binary heap and analyze its time complexity.">Kode: Dijkstra</button>
+            </div>
+          </div>
         </div>
-      `;
-    }
 
-    async function refreshHealth() {
-      const badge = document.getElementById("healthBadge");
-      try {
-        const res = await fetch("/api/health");
-        const data = await res.json();
-        document.getElementById("modelPill").textContent = data.configured_model;
-        if (data.mock_mode) {
-          badge.className = "badge warn";
-          badge.textContent = "Mock CPU Mode";
-        } else if (data.backend_ok) {
-          badge.className = "badge ok";
-          badge.textContent = "Live Backend OK";
-        } else {
-          badge.className = "badge err";
-          badge.textContent = "Backend Offline";
-          badge.title = data.backend_error || "Cannot reach LLM backend";
-        }
-      } catch (e) {
-        badge.className = "badge err";
-        badge.textContent = "API Error";
-      }
-    }
+        <!-- RIGHT: FIS SANDBOX PANEL (awalnya kosong) -->
+        <div class="panel sandbox-panel sandbox-empty" id="sandboxPanel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="sandbox-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C74FF" stroke-width="2">
+                  <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>
+                </svg>
+              </span>
+              <h2 data-i18n="sandboxTitle">FIS Sandbox</h2>
+            </div>
+            <button id="detailFisBtn" class="btn-outline-sm" data-i18n="detailBtn">Detail keputusan FIS →</button>
+          </div>
 
-    async function loadConfig() {
-      const res = await fetch("/api/config");
-      const cfg = await res.json();
-      outputMfs = cfg.output_mfs;
-      document.getElementById("baseUrlInput").value = cfg.base_url;
-      document.getElementById("modelInput").value = cfg.model;
-      document.getElementById("mockToggle").checked = Boolean(cfg.mock_mode);
-      document.getElementById("tauSlider").value = cfg.calibration.tau;
-      document.getElementById("tauVal").textContent = Number(cfg.calibration.tau).toFixed(2);
-      document.getElementById("thetaInput").value = Number(cfg.calibration.theta).toFixed(3);
-      document.getElementById("bmaxInput").value = cfg.calibration.b_max;
-      document.getElementById("escToggle").checked = Boolean(cfg.enable_escalation);
-      await refreshHealth();
-      await updateSandbox();
-    }
+          <div class="sandbox-tabs">
+            <button class="tab-btn active" data-tab="input" data-i18n="tabInput">Input</button>
+            <button class="tab-btn" data-tab="membership" data-i18n="tabMembership">Ambang τ</button>
+            <button class="tab-btn" data-tab="hasil" data-i18n="tabHasil">Hasil</button>
+          </div>
 
-    async function saveConfig() {
-      const body = {
-        base_url: document.getElementById("baseUrlInput").value.trim(),
-        model: document.getElementById("modelInput").value.trim(),
-        mock_mode: document.getElementById("mockToggle").checked,
-        tau: parseFloat(document.getElementById("tauSlider").value),
-        theta: parseFloat(document.getElementById("thetaInput").value),
-        b_max: parseInt(document.getElementById("bmaxInput").value, 10),
-        enable_escalation: document.getElementById("escToggle").checked,
-      };
-      const res = await fetch("/api/config", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const cfg = await res.json();
-      outputMfs = cfg.output_mfs;
-      await refreshHealth();
-      await updateSandbox();
-    }
+          <div class="tab-pane active" id="tab-input">
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="sbC" data-i18n="sliderC">C (Kompleksitas)</label>
+                <span class="val-badge" id="sbCVal">0.70</span>
+              </div>
+              <input id="sbC" type="range" min="0" max="1" step="0.01" value="0.70" class="gradient-slider" />
+            </div>
 
-    async function updateSandbox() {
-      const c = parseFloat(document.getElementById("sbC").value);
-      const u = parseFloat(document.getElementById("sbU").value);
-      const r = parseFloat(document.getElementById("sbR").value);
-      document.getElementById("sbCVal").textContent = c.toFixed(2);
-      document.getElementById("sbUVal").textContent = u.toFixed(2);
-      document.getElementById("sbRVal").textContent = r.toFixed(2);
-      const res = await fetch("/api/fis/preview", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          c, u, r,
-          tau: parseFloat(document.getElementById("tauSlider").value),
-          b_max: parseInt(document.getElementById("bmaxInput").value, 10),
-        }),
-      });
-      const data = await res.json();
-      outputMfs = data.output_mfs;
-      document.getElementById("sandboxSvgWrap").innerHTML = renderDefuzzSvg(data.fis, outputMfs);
-      const decision = data.fis.should_think ? `THINK (B=${data.fis.budget} tok)` : `NO-THINK (y* < tau)`;
-      document.getElementById("sandboxSummary").textContent = `y*=${data.fis.y_star.toFixed(4)} -> ${decision}`;
-    }
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="sbU" data-i18n="sliderU">U (Ketidakpastian)</label>
+                <span class="val-badge" id="sbUVal">0.50</span>
+              </div>
+              <input id="sbU" type="range" min="0" max="1" step="0.01" value="0.50" class="gradient-slider" />
+            </div>
 
-    async function sendQuery(textOverride) {
-      const input = document.getElementById("promptInput");
-      const query = (textOverride ?? input.value).trim();
-      if (!query) return;
-      input.value = "";
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="sbR" data-i18n="sliderR">R (Risiko Domain)</label>
+                <span class="val-badge" id="sbRVal">0.80</span>
+              </div>
+              <input id="sbR" type="range" min="0" max="1" step="0.01" value="0.80" class="gradient-slider" />
+            </div>
+          </div>
 
-      const messages = document.getElementById("messages");
-      const userEl = document.createElement("div");
-      userEl.className = "msg-user";
-      userEl.textContent = query;
-      messages.appendChild(userEl);
+          <div class="tab-pane" id="tab-membership">
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="tauSlider" data-i18n="tauLabel">Ambang mikir (τ)</label>
+                <span class="val-badge" id="tauVal">0.075</span>
+              </div>
+              <input id="tauSlider" type="range" min="0" max="0.50" step="0.005" value="0.075" class="gradient-slider" />
+            </div>
+            <p class="small muted" style="margin:6px 0 0 0; line-height:1.5;" data-i18n="tauSimNote">
+              Slider ini hanya untuk simulasi di panel ini dan tidak mengubah ambang di server.
+            </p>
+          </div>
 
-      const loadingEl = document.createElement("div");
-      loadingEl.className = "msg-assistant";
-      loadingEl.innerHTML = `<span class="small mono">Running FuzzyThink controller...</span>`;
-      messages.appendChild(loadingEl);
-      messages.scrollTop = messages.scrollHeight;
+          <div class="tab-pane" id="tab-hasil">
+            <div id="sandboxRulesList" class="sandbox-rules">
+              <div class="small muted" data-i18n="sandboxRulesEmpty">Geser slider C, U, R atau kirim pesan chat untuk melihat aturan Mamdani yang aktif.</div>
+            </div>
+          </div>
 
-      const sendBtn = document.getElementById("sendBtn");
-      sendBtn.disabled = true;
+          <p class="small muted sandbox-source-note" id="sandboxNote"></p>
 
-      const compare = document.getElementById("compareToggle").checked;
-      const method = document.getElementById("methodSelect").value;
-      const payload = {
-        query,
-        method,
-        compare_methods: compare ? ["B1", "FT", "B2"] : null,
-        history: compare ? null : chatHistory.slice(-6),
-        use_mock: document.getElementById("mockToggle").checked,
-      };
+          <div class="sandbox-empty-box" id="sandboxEmpty">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C74FF" stroke-width="1.8">
+              <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>
+            </svg>
+            <span id="sandboxEmptyText"></span>
+          </div>
 
-      try {
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          loadingEl.innerHTML = `<span class="badge err">Error</span><div class="answer-body">${escHtml(data.detail || "Request failed")}</div>`;
-        } else if (data.results.length > 1) {
-          loadingEl.outerHTML = `<div class="compare-grid">${data.results.map(renderAssistantCard).join("")}</div>`;
-        } else {
-          const r = data.results[0];
-          loadingEl.outerHTML = renderAssistantCard(r);
-          chatHistory.push({ role: "user", content: query });
-          chatHistory.push({ role: "assistant", content: r.answer });
-        }
-      } catch (err) {
-        loadingEl.innerHTML = `<span class="badge err">Network Error</span><div class="answer-body">${escHtml(err.message)}</div>`;
-      } finally {
-        sendBtn.disabled = false;
-        messages.scrollTop = messages.scrollHeight;
-      }
-    }
+          <div class="decision-card" id="decisionCard">
+            <div class="decision-check" id="decisionIcon">&#10003;</div>
+            <div class="decision-meta">
+              <span class="decision-kicker" data-i18n="decisionKicker">Keputusan Routing</span>
+              <strong class="decision-title" id="decisionTitle"></strong>
+              <span class="decision-sub" id="sandboxSummary"></span>
+            </div>
+          </div>
 
-    document.getElementById("tauSlider").addEventListener("input", (e) => {
-      document.getElementById("tauVal").textContent = Number(e.target.value).toFixed(2);
-      updateSandbox();
-    });
-    ["sbC", "sbU", "sbR"].forEach((id) => document.getElementById(id).addEventListener("input", updateSandbox));
-    document.getElementById("saveCfgBtn").addEventListener("click", saveConfig);
-    document.getElementById("refreshHealthBtn").addEventListener("click", refreshHealth);
-    document.getElementById("sendBtn").addEventListener("click", () => sendQuery());
-    document.getElementById("clearBtn").addEventListener("click", () => {
-      chatHistory = [];
-      document.getElementById("messages").innerHTML = "";
-    });
-    document.getElementById("promptInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        sendQuery();
-      }
-    });
-    document.querySelectorAll(".chip").forEach((chip) => {
-      chip.addEventListener("click", () => sendQuery(chip.dataset.q));
-    });
+          <div class="chart-box">
+            <div class="chart-header">
+              <span class="chart-title" data-i18n="chartTitle">Kurva Budget &amp; Defuzzifikasi</span>
+              <div class="chart-legend"></div>
+            </div>
+            <div id="sandboxSvgWrap"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
-    loadConfig();
-  </script>
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="settingsTitle">Pengaturan Backend &amp; Kalibrasi FIS</h3>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="baseUrlInput" data-i18n="lblBaseUrl">Base URL (OpenAI-compatible)</label>
+            <input id="baseUrlInput" type="text" value="http://127.0.0.1:8000/v1" />
+          </div>
+          <div class="field">
+            <label for="modelInput" data-i18n="lblModel">ID model</label>
+            <input id="modelInput" type="text" value="Qwen/Qwen3-4B" />
+          </div>
+          <div class="field">
+            <label for="thetaInput" data-i18n="lblTheta">Ambang entropi eskalasi (θ)</label>
+            <input id="thetaInput" type="number" step="0.001" min="0" max="5" value="0.55" />
+          </div>
+          <div class="field">
+            <label for="bmaxInput" data-i18n="lblBmax">Budget mikir maksimum (B_max)</label>
+            <input id="bmaxInput" type="number" step="256" min="512" max="16384" value="8192" />
+          </div>
+        </div>
+
+        <label class="check-row">
+          <input id="mockToggle" type="checkbox" />
+          <span data-i18n="lblMock">Mode mock (CPU saja, tanpa GPU)</span>
+        </label>
+        <label class="check-row">
+          <input id="escToggle" type="checkbox" checked />
+          <span data-i18n="lblEsc">Aktifkan eskalasi otomatis System 1 → System 2</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button id="refreshHealthBtn" class="btn-secondary" data-i18n="btnPing">Cek koneksi</button>
+        <button id="saveCfgBtn" class="btn-primary" data-i18n="btnSave">Simpan &amp; Terapkan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
 </body>
 </html>
