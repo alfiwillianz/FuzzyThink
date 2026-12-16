@@ -22,11 +22,12 @@ def test_webchat_endpoints_mock_mode() -> None:
 
     r_root = client.get("/")
     assert r_root.status_code == 200
-    assert "FuzzyThink Local Webchat" in r_root.text
+    assert "<title>FuzzyThink" in r_root.text
 
     r_health = client.get("/api/health")
     assert r_health.status_code == 200
     assert r_health.json()["mock_mode"] is True
+    assert r_health.json()["version"] == create_app().version
 
     r_cfg = client.get("/api/config")
     assert r_cfg.status_code == 200
@@ -67,6 +68,56 @@ def test_webchat_endpoints_mock_mode() -> None:
     cmp_res = r_cmp.json()["results"]
     assert [x["method"] for x in cmp_res] == ["B1", "FT", "B2"]
     assert cmp_res[1]["fis"]["should_think"] is True
+
+
+def test_mock_b3_budget_resolution() -> None:
+    STATE.mock_mode = True
+    STATE.rebuild_engine()
+    client = TestClient(create_app())
+
+    def budget(payload: dict) -> int:
+        resp = client.post("/api/chat", json={"query": "2+2?", "use_mock": True, **payload})
+        assert resp.status_code == 200
+        return resp.json()["results"][0]["budget"]
+
+    assert budget({"method": "B3_1024"}) == 1024
+    assert budget({"method": "B3", "fixed_budget": 777}) == 777
+    assert budget({"method": "B3"}) == 2048
+    assert budget({"method": "B2"}) == STATE.calibration.b_max
+
+
+def test_chat_cancels_backend_work_when_client_disconnects(monkeypatch) -> None:
+    import asyncio
+
+    from fastapi import Request
+
+    from webchat import app as webchat_app
+
+    cancelled = asyncio.Event()
+
+    async def slow_answer(**_kwargs):
+        try:
+            await asyncio.sleep(30)
+        except asyncio.CancelledError:
+            cancelled.set()
+            raise
+
+    async def always_disconnected(_self) -> bool:
+        return True
+
+    STATE.mock_mode = False
+    STATE.rebuild_engine()
+    monkeypatch.setattr(STATE.engine, "answer_with_client", slow_answer)
+    monkeypatch.setattr(Request, "is_disconnected", always_disconnected)
+    monkeypatch.setattr(webchat_app, "DISCONNECT_POLL_S", 0.01)
+    try:
+        client = TestClient(create_app())
+        resp = client.post("/api/chat", json={"query": "hard question", "method": "B2"})
+        assert resp.status_code == 499
+        assert cancelled.is_set()
+    finally:
+        STATE.mock_mode = True
+        STATE.rebuild_engine()
 
 
 def test_summarize_predictions_metrics() -> None:

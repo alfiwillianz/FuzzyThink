@@ -7,6 +7,7 @@ let activeTimerInterval = null;
 let sandboxHasResult = false;
 let sandboxEmptyKey = "sandboxEmptyHint";
 let previewSeq = 0;
+let serverBmax = 8192;
 let welcomeNode = null;
 const welcomeAt = new Date();
 const dirtyCfg = new Set();
@@ -46,7 +47,7 @@ const I18N = {
   ID: {
     brandSub: "Kontrol Penalaran Adaptif",
     navHome: "Beranda",
-    navHistory: "Riwayat Chat",
+    navHistory: "Chat",
     navSandbox: "FIS Sandbox",
     navSettings: "Pengaturan",
     sysStatus: "Status Sistem",
@@ -75,12 +76,16 @@ const I18N = {
     feat2Desc: "Alokasi token adaptif sesuai tingkat kesulitan soal",
     feat3Title: "Berbasis AI",
     feat3Desc: "Routing System 1 & System 2 untuk Qwen 3-4B",
-    welcomeGreeting: "Hallo! 👋 Saya <strong>FuzzyThink</strong>, asisten AI cerdas Anda. Saya siap membantu dengan logika fuzzy, analisis keputusan, dan berbagai pertanyaan menarik lainnya!",
+    welcomeGreeting: "Halo! 👋 Saya <strong>FuzzyThink</strong>. Setiap pertanyaan dinilai dulu oleh FIS Mamdani untuk menentukan apakah Qwen3 perlu berpikir, dan berapa jatah token pikirnya.",
     welcomeFollow: "Apa yang ingin Anda tanyakan hari ini?",
     chatTitle: "Chat dengan FuzzyThink",
     clearChat: "Hapus Chat",
     placeholder: "Ketik pesan Anda di sini...",
     quickMathTitle: "Isi contoh soal matematika",
+    sendTitle: "Kirim",
+    themeTitle: "Ganti tema",
+    menuTitle: "Menu",
+    closeTitle: "Tutup",
     chipFact: "Fakta: ibu kota Prancis",
     chipSci: "Sains: fotosintesis",
     chipMath: "Soal cerita (GSM8K)",
@@ -144,7 +149,7 @@ const I18N = {
   EN: {
     brandSub: "Adaptive Reasoning Controller",
     navHome: "Home",
-    navHistory: "Chat History",
+    navHistory: "Chat",
     navSandbox: "FIS Sandbox",
     navSettings: "Settings",
     sysStatus: "System Status",
@@ -173,12 +178,16 @@ const I18N = {
     feat2Desc: "Adaptive token budget scaled to task difficulty",
     feat3Title: "AI-Enhanced",
     feat3Desc: "System 1 & System 2 routing for Qwen 3-4B",
-    welcomeGreeting: "Hello! 👋 I am <strong>FuzzyThink</strong>, your smart AI assistant. I can help with fuzzy logic, decision analysis, and various interesting questions!",
+    welcomeGreeting: "Hello! 👋 I am <strong>FuzzyThink</strong>. Every question is first scored by a Mamdani FIS that decides whether Qwen3 should think, and how many thinking tokens it gets.",
     welcomeFollow: "What would you like to ask today?",
     chatTitle: "Chat with FuzzyThink",
     clearChat: "Clear Chat",
     placeholder: "Type your message here...",
     quickMathTitle: "Fill in a sample math problem",
+    sendTitle: "Send",
+    themeTitle: "Toggle theme",
+    menuTitle: "Menu",
+    closeTitle: "Close",
     chipFact: "Fact: capital of France",
     chipSci: "Science: photosynthesis",
     chipMath: "Word problem (GSM8K)",
@@ -402,7 +411,8 @@ function renderCompareHeaderBlock(queryText, results) {
     .map((r) => {
       const tok = Number(r.total_tokens ?? 0);
       const pct = Math.max(4, Math.min(100, Math.round((tok / maxTok) * 100)));
-      const colorClass = r.method === "FT" ? "bar-ft" : r.method === "B2" ? "bar-b2" : "bar-b1";
+      const m = String(r.method || "");
+      const colorClass = m === "FT" ? "bar-ft" : m === "B2" ? "bar-b2" : m.startsWith("B3") ? "bar-b3" : "bar-b1";
       return `
         <div class="tok-bar-row">
           <span class="tok-bar-label mono">${escHtml(r.method)}</span>
@@ -562,7 +572,7 @@ function renderDefuzzSvg(fis, mfs, compact = false) {
       .concat(cy.map((yv, i) => `${sx(yv).toFixed(1)},${sy(cm[i]).toFixed(1)}`))
       .concat([`${sx(1).toFixed(1)},${sy(0).toFixed(1)}`])
       .join(" ");
-    aggPoly = `<polygon points="${pts}" fill="#6c63ff" fill-opacity="0.24" stroke="#818cf8" stroke-width="1.4" />`;
+    aggPoly = `<polygon class="fis-agg" points="${pts}" fill-opacity="0.24" stroke-width="1.4" />`;
   }
 
   const tauVal = fis?.tau ?? 0.075;
@@ -579,27 +589,29 @@ function renderDefuzzSvg(fis, mfs, compact = false) {
 
   return `
     <svg class="${wrapClass}" viewBox="0 0 ${w} ${h}">
-      <line x1="${padL}" y1="${sy(0)}" x2="${w - padR}" y2="${sy(0)}" stroke="#334155" stroke-width="1" />
-      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${sy(0)}" stroke="#334155" stroke-width="1" />
+      <line class="fis-axis" x1="${padL}" y1="${sy(0)}" x2="${w - padR}" y2="${sy(0)}" stroke-width="1" />
+      <line class="fis-axis" x1="${padL}" y1="${padT}" x2="${padL}" y2="${sy(0)}" stroke-width="1" />
       ${paths}
       ${aggPoly}
-      <line x1="${tauX}" y1="${padT}" x2="${tauX}" y2="${sy(0)}" stroke="#f87171" stroke-dasharray="3,2" stroke-width="1.1" />
-      <rect x="${tauLabelX - 1.5}" y="${padT - 11}" width="36" height="9" rx="1.5" fill="#0f172a" fill-opacity="0.85" />
-      <text x="${tauLabelX}" y="${padT - 4}" fill="#fca5a5" font-size="6.2">τ=${fmtTau(tauVal)}</text>
+      <line class="fis-tau-line" x1="${tauX}" y1="${padT}" x2="${tauX}" y2="${sy(0)}" stroke-dasharray="3,2" stroke-width="1.1" />
+      <rect class="fis-label-bg" x="${tauLabelX - 1.5}" y="${padT - 11}" width="36" height="9" rx="1.5" />
+      <text class="fis-tau-text" x="${tauLabelX}" y="${padT - 4}" font-size="6.2">τ=${fmtTau(tauVal)}</text>
 
-      <line x1="${yStarX}" y1="${padT}" x2="${yStarX}" y2="${sy(0)}" stroke="#34d399" stroke-width="1.5" />
-      <circle cx="${yStarX}" cy="${sy(0)}" r="2.4" fill="#34d399" />
-      <rect x="${yLabelX - 1.5}" y="${yLabelY - 7.5}" width="38" height="9.5" rx="1.5" fill="#0f172a" fill-opacity="0.88" />
-      <text x="${yLabelX}" y="${yLabelY}" fill="#6ee7b7" font-size="6.5">y*=${fmtY(yStarVal)}</text>
+      <line class="fis-ystar-line" x1="${yStarX}" y1="${padT}" x2="${yStarX}" y2="${sy(0)}" stroke-width="1.5" />
+      <circle class="fis-ystar-dot" cx="${yStarX}" cy="${sy(0)}" r="2.4" />
+      <rect class="fis-label-bg" x="${yLabelX - 1.5}" y="${yLabelY - 7.5}" width="38" height="9.5" rx="1.5" />
+      <text class="fis-ystar-text" x="${yLabelX}" y="${yLabelY}" font-size="6.5">y*=${fmtY(yStarVal)}</text>
 
-      <text x="5" y="${padT + 4}" fill="#64748b" font-size="6.8">1.0</text>
-      <text x="5" y="${sy(0.5) + 2.5}" fill="#64748b" font-size="6.8">0.5</text>
-      <text x="5" y="${sy(0)}" fill="#64748b" font-size="6.8">0.0</text>
-      <text x="${padL - 2}" y="${h - 5}" fill="#64748b" font-size="6.8">0.0</text>
-      <text x="${sx(0.25) - 6}" y="${h - 5}" fill="#64748b" font-size="6.8">0.25</text>
-      <text x="${sx(0.5) - 6}" y="${h - 5}" fill="#64748b" font-size="6.8">0.50</text>
-      <text x="${sx(0.75) - 6}" y="${h - 5}" fill="#64748b" font-size="6.8">0.75</text>
-      <text x="${w - padR - 8}" y="${h - 5}" fill="#64748b" font-size="6.8">1.0</text>
+      <g class="fis-tick" font-size="6.8">
+        <text x="5" y="${padT + 4}">1.0</text>
+        <text x="5" y="${sy(0.5) + 2.5}">0.5</text>
+        <text x="5" y="${sy(0)}">0.0</text>
+        <text x="${padL - 2}" y="${h - 5}">0.0</text>
+        <text x="${sx(0.25) - 6}" y="${h - 5}">0.25</text>
+        <text x="${sx(0.5) - 6}" y="${h - 5}">0.50</text>
+        <text x="${sx(0.75) - 6}" y="${h - 5}">0.75</text>
+        <text x="${w - padR - 8}" y="${h - 5}">1.0</text>
+      </g>
     </svg>
   `;
 }
@@ -693,9 +705,9 @@ function updateSandboxDisplay(c, u, r, fis, exactYStar = null, mode = "") {
   const fired = displayFis.fired_rules || [];
   rulesContainer.innerHTML = fired.length
     ? fired.slice(0, 5).map((rl) => `
-        <div style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:4px 0;border-bottom:1px solid var(--border);">
+        <div class="rule-row rule-row-sandbox">
           <span class="wrap-any">${escHtml(translateRuleDescription(rl.description))}</span>
-          <strong class="mono" style="color:#818cf8;flex-shrink:0;">α=${Number(rl.alpha).toFixed(2)}</strong>
+          <strong class="rule-alpha mono">α=${Number(rl.alpha).toFixed(2)}</strong>
         </div>
       `).join("")
     : `<div class="small muted">${escHtml(t("noRulesText"))}</div>`;
@@ -727,7 +739,7 @@ async function updateSandbox() {
   const u = parseFloat($("sbU").value);
   const r = parseFloat($("sbR").value);
   const tau = parseFloat($("tauSlider").value);
-  const bMax = parseInt($("bmaxInput").value, 10) || 8192;
+  const bMax = serverBmax;
 
   $("sbCVal").textContent = c.toFixed(2);
   $("sbUVal").textContent = u.toFixed(2);
@@ -765,11 +777,11 @@ function curCell(label, val, color) {
   const v = Number(val ?? 0);
   const pct = Math.round(Math.min(1, Math.max(0, v)) * 100);
   return `
-    <div style="background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:5px 7px;min-width:0;">
-      <div style="font-size:10.5px;font-family:var(--font-mono);">${label} <strong>${v.toFixed(2)}</strong></div>
-      <div class="muted" style="font-size:10px;margin-top:1px;">${escHtml(levelHint(v))}</div>
-      <div style="height:4px;background:rgba(148,163,184,0.18);border-radius:999px;margin-top:4px;overflow:hidden;">
-        <div style="height:100%;width:${pct}%;background:${color};"></div>
+    <div class="cur-cell">
+      <div class="cur-cell-val mono">${label} <strong>${v.toFixed(2)}</strong></div>
+      <div class="cur-cell-hint muted">${escHtml(levelHint(v))}</div>
+      <div class="cur-cell-track">
+        <div class="cur-cell-fill" style="width:${pct}%;background:${color};"></div>
       </div>
     </div>
   `;
@@ -778,7 +790,7 @@ function curCell(label, val, color) {
 function renderCurBars(r) {
   if (r.c === null || r.c === undefined) return "";
   return `
-    <div class="cur-inline-strip" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0;">
+    <div class="cur-inline-strip">
       ${curCell("C", r.c, "#38bdf8")}
       ${curCell("U", r.u, "#fbbf24")}
       ${curCell("R", r.r, "#c084fc")}
@@ -850,9 +862,9 @@ function renderAssistantCard(r, isCompareCard = false) {
   let fisBlock = "";
   if (r.fis) {
     const rulesHtml = (r.fis.fired_rules || []).slice(0, 5).map((rule) => `
-      <div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;font-family:var(--font-mono);padding:3px 0;">
+      <div class="rule-row rule-row-chat mono">
         <span class="wrap-any">${escHtml(translateRuleDescription(rule.description))}</span>
-        <span style="color:#34d399;flex-shrink:0;">&alpha;=${Number(rule.alpha).toFixed(2)}</span>
+        <span class="rule-alpha">&alpha;=${Number(rule.alpha).toFixed(2)}</span>
       </div>
     `).join("");
 
@@ -912,7 +924,10 @@ function applyI18n() {
   document.querySelectorAll("[data-i18n-title]").forEach((el) => {
     const key = el.getAttribute("data-i18n-title");
     const v = dict[key] ?? I18N.ID[key];
-    if (v !== undefined) el.title = v;
+    if (v !== undefined) {
+      el.title = v;
+      el.setAttribute("aria-label", v);
+    }
   });
 
   const legendEl = document.querySelector(".chart-legend");
@@ -970,6 +985,7 @@ async function refreshHealth() {
     const { ok, data } = await safeJsonFetch("/api/health");
     if (!ok || !data || typeof data !== "object") throw new Error("Invalid health response");
     if (data.configured_model) $("modelPill").textContent = data.configured_model;
+    if (data.version) $("appVersion").textContent = `v${data.version}`;
 
     if (data.mock_mode) {
       badge.textContent = t("healthMock");
@@ -1014,6 +1030,7 @@ async function loadConfig() {
           $("thetaInput").value = Number(cfg.calibration.theta).toFixed(3);
         }
         if (cfg.calibration.b_max !== undefined) {
+          serverBmax = Number(cfg.calibration.b_max) || serverBmax;
           $("bmaxInput").value = cfg.calibration.b_max;
         }
       }
@@ -1058,7 +1075,11 @@ async function saveConfig() {
       });
       if (ok && cfg && cfg.output_mfs) {
         outputMfs = cfg.output_mfs;
+        if (cfg.calibration && cfg.calibration.b_max !== undefined) {
+          serverBmax = Number(cfg.calibration.b_max) || serverBmax;
+        }
         dirtyCfg.clear();
+        if (sandboxHasResult) updateSandbox();
       }
     } catch (_) {}
   }
@@ -1133,10 +1154,13 @@ async function sendQuery(textOverride) {
   const stopBtn = $("stopRequestBtn");
   if (stopBtn) stopBtn.addEventListener("click", () => controller.abort());
 
+  const requestedMethods = compare ? ["B1", "FT", "B2"] : [method];
+  const errorResults = (extra) => requestedMethods.map((m) => ({ method: m, is_error: true, ...extra }));
+
   const payload = {
     query,
     method,
-    compare_methods: compare ? ["B1", "FT", "B2"] : null,
+    compare_methods: compare ? requestedMethods : null,
     history: compare ? null : chatHistory.slice(-6),
     use_mock: isMock,
   };
@@ -1170,22 +1194,18 @@ async function sendQuery(textOverride) {
         `HTTP ${res.status}`;
 
       if (isMock && res.status === 404) {
-        activeResults = compare
-          ? ["B1", "FT", "B2"].map((m) => buildLocalFallbackResult(query, m))
-          : [buildLocalFallbackResult(query, method)];
+        activeResults = requestedMethods.map((m) => buildLocalFallbackResult(query, m));
       } else {
-        activeResults = [{ method, is_error: true, status_code: res.status, error_detail: detailMsg }];
+        activeResults = errorResults({ status_code: res.status, error_detail: detailMsg });
       }
     }
   } catch (err) {
     if (err && err.name === "AbortError") {
-      activeResults = [{ method, is_error: true, error_detail: t("abortedMsg") }];
+      activeResults = errorResults({ error_detail: t("abortedMsg") });
     } else if (isMock) {
-      activeResults = compare
-        ? ["B1", "FT", "B2"].map((m) => buildLocalFallbackResult(query, m))
-        : [buildLocalFallbackResult(query, method)];
+      activeResults = requestedMethods.map((m) => buildLocalFallbackResult(query, m));
     } else {
-      activeResults = [{ method, is_error: true, error_detail: (err && err.message) || t("errorCardTitle") }];
+      activeResults = errorResults({ error_detail: (err && err.message) || t("errorCardTitle") });
     }
   } finally {
     clearLoadingState();
@@ -1279,9 +1299,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
       document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
       btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
       $(`tab-${btn.dataset.tab}`).classList.add("active");
     });
   });

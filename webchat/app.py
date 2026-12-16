@@ -7,6 +7,8 @@ and includes a CPU-only mock mode for UI testing when the local GPU is busy.
 from __future__ import annotations
 
 import argparse
+import asyncio
+import contextlib
 import os
 import time
 from pathlib import Path
@@ -14,7 +16,7 @@ from typing import Any
 
 import httpx
 import uvicorn
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -25,6 +27,8 @@ from fuzzythink.fis import MamdaniFIS
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 REPO_ROOT = Path(__file__).resolve().parent.parent
+APP_VERSION = "0.1.0"
+DISCONNECT_POLL_S = 0.5
 
 
 def _find_default_calibration() -> CalibrationParams:
@@ -146,11 +150,14 @@ def _mock_answer(query: str, method: str, fixed_budget: int | None = None) -> An
             features=None,
         )
     if m == "B2" or m.startswith("B3"):
-        b = (
-            STATE.calibration.b_max
-            if m == "B2"
-            else (fixed_budget or int(m.split("_")[1]) if "_" in m else 2048)
-        )
+        if m == "B2":
+            b = STATE.calibration.b_max
+        elif fixed_budget:
+            b = fixed_budget
+        elif "_" in m:
+            b = int(m.split("_")[1])
+        else:
+            b = 2048
         used = min(b, int(350 + 2200 * (0.4 * c_val + 0.6 * r_val)))
         return AnswerResult(
             query=query,
@@ -231,7 +238,7 @@ def _mock_answer(query: str, method: str, fixed_budget: int | None = None) -> An
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="FuzzyThink Local Webchat", version="0.1.0")
+    app = FastAPI(title="FuzzyThink Local Webchat", version=APP_VERSION)
     if STATIC_DIR.exists():
         app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
@@ -261,6 +268,7 @@ def create_app() -> FastAPI:
                 backend_error = str(exc)
         return {
             "status": "ok",
+            "version": APP_VERSION,
             "mock_mode": STATE.mock_mode,
             "backend_ok": backend_ok,
             "backend_url": STATE.base_url,
@@ -316,18 +324,19 @@ def create_app() -> FastAPI:
         }
 
     @app.post("/api/chat")
-    async def chat(req: ChatRequest) -> dict[str, Any]:
+    async def chat(req: ChatRequest, request: Request) -> dict[str, Any]:
         use_mock = STATE.mock_mode if req.use_mock is None else req.use_mock
         methods = req.compare_methods if req.compare_methods else [req.method]
-        results: list[dict[str, Any]] = []
 
         if use_mock:
-            for m in methods:
-                res = _mock_answer(req.query, method=m, fixed_budget=req.fixed_budget)
-                results.append(res.to_dict())
+            results = [
+                _mock_answer(req.query, method=m, fixed_budget=req.fixed_budget).to_dict()
+                for m in methods
+            ]
             return {"results": results, "mock": True}
 
-        try:
+        async def run_methods() -> list[dict[str, Any]]:
+            out: list[dict[str, Any]] = []
             async with httpx.AsyncClient() as client:
                 for m in methods:
                     res = await STATE.engine.answer_with_client(
@@ -338,12 +347,31 @@ def create_app() -> FastAPI:
                         history=req.history,
                         include_curve=True,
                     )
-                    results.append(res.to_dict())
+                    out.append(res.to_dict())
+            return out
+
+        # Kalau browser menekan "Hentikan" (koneksi putus), batalkan task supaya koneksi
+        # ke backend LLM ikut ditutup dan GPU tidak terus memproses jawaban yang dibuang.
+        task = asyncio.create_task(run_methods())
+        try:
+            while True:
+                done, _ = await asyncio.wait({task}, timeout=DISCONNECT_POLL_S)
+                if done:
+                    break
+                if await request.is_disconnected():
+                    task.cancel()
+                    with contextlib.suppress(asyncio.CancelledError):
+                        await task
+                    raise HTTPException(status_code=499, detail="Client disconnected")
+            results = task.result()
         except httpx.HTTPError as exc:
             raise HTTPException(
                 status_code=502,
                 detail=f"LLM backend error ({STATE.base_url}): {exc}",
             ) from exc
+        finally:
+            if not task.done():
+                task.cancel()
         return {"results": results, "mock": False}
 
     return app
