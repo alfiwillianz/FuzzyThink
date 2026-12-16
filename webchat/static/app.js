@@ -51,8 +51,10 @@ const I18N = {
     navSandbox: "FIS Sandbox",
     navSettings: "Pengaturan",
     sysStatus: "Status Sistem",
-    statusMock: "Mock FIS Aktif",
-    statusOnline: "Backend Asli Aktif",
+    lastDecision: "Keputusan terakhir",
+    lastNone: "Belum ada pertanyaan.",
+    statusMock: "Mode Mock Aktif",
+    statusOnline: "Backend Aktif",
     statusOffline: "Backend offline",
     healthMock: "Mock CPU",
     healthOnline: "Backend Aktif",
@@ -61,23 +63,16 @@ const I18N = {
     langLabel: "Bahasa",
     controlModeLabel: "Mode Kontrol:",
     mFT: "FT — FuzzyThink (otomatis)",
-    mB1: "B1 — Selalu langsung jawab",
-    mB2: "B2 — Selalu mikir (B = 8192)",
+    mB1: "B1 — Selalu jawab langsung",
+    mB2: "B2 — Selalu berpikir (B = 8192)",
     mB3_512: "B3 — Budget tetap (512)",
     mB3_1024: "B3 — Budget tetap (1024)",
     mB3_2048: "B3 — Budget tetap (2048)",
     mB3_4096: "B3 — Budget tetap (4096)",
     compareLabel: "Bandingkan (B1 vs FT vs B2)",
-    heroKicker: "Halo, Selamat Datang di",
-    heroSubtitle: "Kontrol otomatis kapan Qwen3 perlu mikir, dan berapa token jatahnya.",
-    feat1Title: "Logika Fuzzy",
-    feat1Desc: "Atur C (kompleksitas), U (ketidakpastian), R (risiko) → skor y*",
-    feat2Title: "Analisis Cerdas",
-    feat2Desc: "Alokasi token adaptif sesuai tingkat kesulitan soal",
-    feat3Title: "Berbasis AI",
-    feat3Desc: "Routing System 1 & System 2 untuk Qwen 3-4B",
-    welcomeGreeting: "Halo! 👋 Saya <strong>FuzzyThink</strong>. Setiap pertanyaan dinilai dulu oleh FIS Mamdani untuk menentukan apakah Qwen3 perlu berpikir, dan berapa jatah token pikirnya.",
-    welcomeFollow: "Apa yang ingin Anda tanyakan hari ini?",
+    heroSubtitle: "Menentukan kapan Qwen3 perlu berpikir dan berapa budget token yang diberikan.",
+    welcomeGreeting: "Halo, saya <strong>FuzzyThink</strong>. Setiap pertanyaan dinilai terlebih dahulu oleh FIS Mamdani untuk menentukan apakah Qwen3 perlu berpikir dan berapa budget token yang diberikan.",
+    welcomeFollow: "Silakan ajukan pertanyaan.",
     chatTitle: "Chat dengan FuzzyThink",
     clearChat: "Hapus Chat",
     placeholder: "Ketik pesan Anda di sini...",
@@ -86,6 +81,7 @@ const I18N = {
     themeTitle: "Ganti tema",
     menuTitle: "Menu",
     closeTitle: "Tutup",
+    chipFis: "Cara kerja FIS",
     chipFact: "Fakta: ibu kota Prancis",
     chipSci: "Sains: fotosintesis",
     chipMath: "Soal cerita (GSM8K)",
@@ -99,39 +95,39 @@ const I18N = {
     sliderC: "C (Kompleksitas)",
     sliderU: "U (Ketidakpastian)",
     sliderR: "R (Risiko Domain)",
-    tauLabel: "Ambang mikir (τ)",
+    tauLabel: "Ambang berpikir (τ)",
     tauSimNote: "Slider ini hanya untuk simulasi di panel ini dan tidak mengubah ambang di server.",
     sandboxRulesEmpty: "Geser slider C, U, R atau kirim pesan chat untuk melihat aturan Mamdani yang aktif.",
     sandboxEmptyHint: "Belum ada keputusan. Kirim pertanyaan atau geser slider C, U, R untuk melihat hasil FIS.",
     sandboxPreviewFail: "Simulasi FIS tidak tersedia (server tidak merespons).",
-    sandboxFromAnswer: "Hasil di bawah dari jawaban terakhir (geser slider untuk simulasi manual).",
-    sandboxManual: "Hasil di bawah dari simulasi slider (manual).",
+    sandboxFromAnswer: "Hasil di bawah berasal dari jawaban terakhir. Geser slider untuk simulasi manual.",
+    sandboxManual: "Hasil di bawah berasal dari simulasi slider.",
     sandboxNoFis: "Mode ini tidak memakai FIS. Panel ini hanya simulasi manual dari slider.",
     decisionKicker: "Keputusan Routing",
-    thinkingAdaptive: "Mikir adaptif",
-    escalatedDecision: "Jawab cepat → naik ke mode mikir",
-    directAnswer: "Langsung jawab",
-    badgeFast: "FT · Langsung jawab",
+    thinkingAdaptive: "Berpikir adaptif",
+    escalatedDecision: "Dieskalasi ke mode berpikir",
+    directAnswer: "Jawab langsung",
+    badgeFast: "FT · Jawab langsung",
     badgeAdaptive: "FT · System 2 Adaptif",
     chartTitle: "Kurva Budget & Defuzzifikasi",
     totalTokSuffix: "total tok",
-    thinkPrefix: "Pikir",
-    thinkNone: "Pikir 0 tok",
+    thinkPrefix: "Berpikir",
+    thinkNone: "Berpikir 0 tok",
     cappedPrefix: "terpotong di",
     reasoningTitle: "Jejak Penalaran System 2",
     tokensWord: "token",
     fisDetailSummary: "Detail keputusan FIS",
-    noRulesText: "Tidak ada rule dominan.",
-    loadingText: "Lagi mikir...",
+    noRulesText: "Tidak ada aturan yang dominan.",
+    loadingText: "Sedang berpikir...",
     stopBtn: "Hentikan",
     abortedMsg: "Permintaan dihentikan dari browser (GPU mungkin masih menyelesaikan proses yang berjalan).",
     errorCardTitle: "Gagal mendapatkan respons dari backend",
-    cardTitleB1: "B1 · Selalu langsung jawab",
+    cardTitleB1: "B1 · Selalu jawab langsung",
     cardTitleFT: "FT · FuzzyThink",
-    cardTitleB2: "B2 · Selalu mikir penuh",
+    cardTitleB2: "B2 · Selalu berpikir penuh",
     cardTitleB3: "B3 · Budget tetap",
     statTotalTok: "Total token",
-    statThinkTok: "Mikir",
+    statThinkTok: "Berpikir",
     statLatency: "Waktu",
     statScore: "Skor y*",
     tokenBarTitle: "Perbandingan Total Token",
@@ -140,7 +136,7 @@ const I18N = {
     lblBaseUrl: "Base URL (OpenAI-compatible)",
     lblModel: "ID model",
     lblTheta: "Ambang entropi eskalasi (θ)",
-    lblBmax: "Budget mikir maksimum (B_max)",
+    lblBmax: "Budget berpikir maksimum (B_max)",
     lblMock: "Mode mock (CPU saja, tanpa GPU)",
     lblEsc: "Aktifkan eskalasi otomatis System 1 → System 2",
     btnPing: "Cek koneksi",
@@ -153,33 +149,28 @@ const I18N = {
     navSandbox: "FIS Sandbox",
     navSettings: "Settings",
     sysStatus: "System Status",
-    statusMock: "Mock FIS Active",
-    statusOnline: "Live Backend Active",
+    lastDecision: "Last decision",
+    lastNone: "No questions yet.",
+    statusMock: "Mock Mode Active",
+    statusOnline: "Backend Online",
     statusOffline: "Backend offline",
     healthMock: "Mock CPU",
-    healthOnline: "Live Backend OK",
+    healthOnline: "Backend Online",
     healthOffline: "Backend offline",
     themeLabel: "Display Mode",
     langLabel: "Language",
     controlModeLabel: "Control Mode:",
     mFT: "FT — FuzzyThink (automatic)",
-    mB1: "B1 — Always direct reply",
+    mB1: "B1 — Always answer directly",
     mB2: "B2 — Always think (B = 8192)",
     mB3_512: "B3 — Fixed budget (512)",
     mB3_1024: "B3 — Fixed budget (1024)",
     mB3_2048: "B3 — Fixed budget (2048)",
     mB3_4096: "B3 — Fixed budget (4096)",
     compareLabel: "Compare (B1 vs FT vs B2)",
-    heroKicker: "Hello, Welcome to",
-    heroSubtitle: "Automatic control for when Qwen3 thinks and how many tokens it gets.",
-    feat1Title: "Fuzzy Logic",
-    feat1Desc: "Map C (complexity), U (uncertainty), R (risk) → score y*",
-    feat2Title: "Smart Analysis",
-    feat2Desc: "Adaptive token budget scaled to task difficulty",
-    feat3Title: "AI-Enhanced",
-    feat3Desc: "System 1 & System 2 routing for Qwen 3-4B",
-    welcomeGreeting: "Hello! 👋 I am <strong>FuzzyThink</strong>. Every question is first scored by a Mamdani FIS that decides whether Qwen3 should think, and how many thinking tokens it gets.",
-    welcomeFollow: "What would you like to ask today?",
+    heroSubtitle: "Decides when Qwen3 should think and how large a token budget it gets.",
+    welcomeGreeting: "Hi, I am <strong>FuzzyThink</strong>. Each question is first scored by a Mamdani FIS to decide whether Qwen3 should think and how large a token budget it gets.",
+    welcomeFollow: "Ask a question to get started.",
     chatTitle: "Chat with FuzzyThink",
     clearChat: "Clear Chat",
     placeholder: "Type your message here...",
@@ -188,6 +179,7 @@ const I18N = {
     themeTitle: "Toggle theme",
     menuTitle: "Menu",
     closeTitle: "Close",
+    chipFis: "How the FIS works",
     chipFact: "Fact: capital of France",
     chipSci: "Science: photosynthesis",
     chipMath: "Word problem (GSM8K)",
@@ -206,19 +198,19 @@ const I18N = {
     sandboxRulesEmpty: "Move the C, U, R sliders or send a chat message to see the active Mamdani rules.",
     sandboxEmptyHint: "No decision yet. Send a question or move the C, U, R sliders to see the FIS result.",
     sandboxPreviewFail: "FIS simulation unavailable (server not responding).",
-    sandboxFromAnswer: "Result below reflects the last answer (drag sliders for manual preview).",
-    sandboxManual: "Result below comes from the slider simulation (manual).",
+    sandboxFromAnswer: "The result below comes from the last answer. Drag the sliders for a manual preview.",
+    sandboxManual: "The result below comes from the slider simulation.",
     sandboxNoFis: "This mode does not use FIS. This panel is manual slider simulation only.",
     decisionKicker: "Routing Decision",
     thinkingAdaptive: "Adaptive thinking",
-    escalatedDecision: "Direct reply → escalated to thinking",
+    escalatedDecision: "Escalated to thinking",
     directAnswer: "Direct answer",
     badgeFast: "FT · Direct answer",
     badgeAdaptive: "FT · System 2 Adaptive",
     chartTitle: "Budget & Defuzzification Curve",
     totalTokSuffix: "total tok",
-    thinkPrefix: "Think",
-    thinkNone: "Think 0 tok",
+    thinkPrefix: "Thinking",
+    thinkNone: "Thinking 0 tok",
     cappedPrefix: "capped at",
     reasoningTitle: "System 2 Reasoning Trace",
     tokensWord: "tokens",
@@ -228,12 +220,12 @@ const I18N = {
     stopBtn: "Stop",
     abortedMsg: "Request stopped in browser (GPU may still finish the in-flight job).",
     errorCardTitle: "Failed to get response from backend",
-    cardTitleB1: "B1 · Always direct reply",
+    cardTitleB1: "B1 · Always answer directly",
     cardTitleFT: "FT · FuzzyThink",
-    cardTitleB2: "B2 · Always full think",
+    cardTitleB2: "B2 · Always full thinking",
     cardTitleB3: "B3 · Fixed budget",
     statTotalTok: "Total tokens",
-    statThinkTok: "Think",
+    statThinkTok: "Thinking",
     statLatency: "Latency",
     statScore: "Score y*",
     tokenBarTitle: "Total Token Comparison",
@@ -301,8 +293,7 @@ function isEscalated(r) {
   return Boolean(r && (r.escalated || r.mode === "escalated_thinking"));
 }
 
-function formatRichTextHtml(rawText) {
-  const src = String(rawText ?? "");
+function formatPlainTextHtml(src) {
   const parts = src.split("```");
   if (parts.length === 1) {
     return `<div class="answer-prose">${escHtml(src)}</div>`;
@@ -319,6 +310,62 @@ function formatRichTextHtml(rawText) {
     .join("");
 }
 
+// Urutan penting: display dulu, lalu inline. "$...$" tunggal sengaja ketat (tanpa spasi di
+// tepi, tidak diikuti angka) supaya nominal uang seperti "$2 dan $3" tidak dianggap rumus.
+const MATH_PATTERNS = [
+  { re: /\$\$([\s\S]+?)\$\$/g, display: true },
+  { re: /\\\[([\s\S]+?)\\\]/g, display: true },
+  { re: /\\\(([\s\S]+?)\\\)/g, display: false },
+  { re: /(?<![\\$\w])\$(?![\s$])([^$\n]+?)(?<!\s)\$(?![\d$])/g, display: false },
+];
+
+const MARKDOWN_READY = typeof window !== "undefined" && window.marked && window.DOMPurify;
+if (MARKDOWN_READY) window.marked.use({ gfm: true, breaks: true });
+
+function renderMathHtml(tex, display, source) {
+  if (!window.katex) return escHtml(source);
+  try {
+    return window.katex.renderToString(tex, { displayMode: display, throwOnError: false });
+  } catch (_) {
+    return escHtml(source);
+  }
+}
+
+function formatRichTextHtml(rawText) {
+  const src = String(rawText ?? "");
+  if (!MARKDOWN_READY) return formatPlainTextHtml(src);
+
+  // 1) Amankan kode supaya isi kode tidak dibaca sebagai rumus.
+  const codes = [];
+  let text = src.replace(/```[\s\S]*?(?:```|$)|`[^`\n]+`/g, (m) => {
+    codes.push(m);
+    return `KTXCODE${codes.length - 1}END`;
+  });
+
+  // 2) Ambil rumus sebelum Markdown memakan backslash-nya.
+  const maths = [];
+  for (const { re, display } of MATH_PATTERNS) {
+    text = text.replace(re, (m, tex) => {
+      maths.push({ tex, display, source: m });
+      return `KTXMATH${maths.length - 1}END`;
+    });
+  }
+
+  // 3) Kembalikan kode, render Markdown, sanitasi, lalu sisipkan rumus hasil KaTeX.
+  text = text.replace(/KTXCODE(\d+)END/g, (_, i) => codes[Number(i)]);
+  let html;
+  try {
+    html = window.DOMPurify.sanitize(window.marked.parse(text));
+  } catch (_) {
+    return formatPlainTextHtml(src);
+  }
+  html = html.replace(/KTXMATH(\d+)END/g, (_, i) => {
+    const m = maths[Number(i)];
+    return m ? renderMathHtml(m.tex, m.display, m.source) : "";
+  });
+  return `<div class="answer-md">${html}</div>`;
+}
+
 function formatClock(date) {
   const locale = currentLang === "EN" ? "en-US" : "id-ID";
   return date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
@@ -329,6 +376,32 @@ function autosizePrompt() {
   if (!el) return;
   el.style.height = "auto";
   el.style.height = Math.min(el.scrollHeight, 90) + "px";
+}
+
+/* ================= Status: keputusan terakhir ================= */
+
+function updateStatusLast() {
+  const el = $("statusLastBody");
+  if (!el) return;
+  const r = pickSandboxSource(getLatestAssistantResults());
+  if (!r || r.is_error) {
+    el.innerHTML = `<span class="muted">${escHtml(t("lastNone"))}</span>`;
+    return;
+  }
+  let head;
+  if (r.method === "FT") {
+    head = isEscalated(r) ? t("escalatedDecision") : r.mode === "non_thinking" ? t("directAnswer") : t("thinkingAdaptive");
+  } else {
+    head = getMethodHeading(r.method);
+  }
+  const parts = [];
+  if (r.y_star !== null && r.y_star !== undefined) parts.push(`y* ${fmtY(r.y_star)}`);
+  parts.push(`B ${fmtNum(r.budget ?? 0)}`);
+  parts.push(`${fmtNum(r.total_tokens ?? 0)} tok`);
+  el.innerHTML = `
+    <div class="status-last-head">${escHtml(head)}</div>
+    <div class="status-last-stats mono">${escHtml(parts.join(" · "))}</div>
+  `;
 }
 
 /* ================= Riwayat chat ================= */
@@ -474,6 +547,7 @@ function renderTranscriptToDom() {
   }
 
   updateHistoryCounter();
+  updateStatusLast();
   messages.scrollTop = messages.scrollHeight;
 }
 
@@ -530,7 +604,7 @@ function renderBudgetLegendHtml() {
 }
 
 function renderDefuzzSvg(fis, mfs, compact = false) {
-  const w = 320, h = 128, padL = 26, padR = 10, padT = 18, padB = 20;
+  const w = 320, h = 132, padL = 26, padR = 10, padT = 20, padB = 20;
   const pw = w - padL - padR, ph = h - padT - padB;
   const sx = (y) => padL + Math.min(1, Math.max(0, y)) * pw;
   const sy = (mu) => padT + (1 - Math.min(1, Math.max(0, mu))) * ph;
@@ -580,10 +654,10 @@ function renderDefuzzSvg(fis, mfs, compact = false) {
   const tauX = Number(sx(tauVal).toFixed(1));
   const yStarX = Number(sx(yStarVal).toFixed(1));
 
-  const tauLabelX = Math.min(w - 44, Math.max(padL + 2, tauX - 14));
-  const yLabelRawX = Math.abs(yStarX - tauX) < 34 ? yStarX + 4 : yStarX - 16;
-  const yLabelX = Math.min(w - 46, Math.max(padL + 2, yLabelRawX));
-  const yLabelY = yStarVal > 0.55 ? padT + 26 : padT + 16;
+  const tauLabelX = Math.min(w - 42, Math.max(padL + 2, tauX - 16));
+  const yLabelRawX = Math.abs(yStarX - tauX) < 44 ? yStarX + 4 : yStarX - 20;
+  const yLabelX = Math.min(w - 48, Math.max(padL + 2, yLabelRawX));
+  const yLabelY = yStarVal > 0.55 ? padT + 28 : padT + 17;
 
   const wrapClass = compact ? "fis-svg chat-fis-svg" : "fis-svg";
 
@@ -594,23 +668,23 @@ function renderDefuzzSvg(fis, mfs, compact = false) {
       ${paths}
       ${aggPoly}
       <line class="fis-tau-line" x1="${tauX}" y1="${padT}" x2="${tauX}" y2="${sy(0)}" stroke-dasharray="3,2" stroke-width="1.1" />
-      <rect class="fis-label-bg" x="${tauLabelX - 1.5}" y="${padT - 11}" width="36" height="9" rx="1.5" />
-      <text class="fis-tau-text" x="${tauLabelX}" y="${padT - 4}" font-size="6.2">τ=${fmtTau(tauVal)}</text>
+      <rect class="fis-label-bg" x="${tauLabelX - 2}" y="${padT - 14}" width="40" height="11" rx="2" />
+      <text class="fis-tau-text" x="${tauLabelX}" y="${padT - 5.5}" font-size="8">τ=${fmtTau(tauVal)}</text>
 
       <line class="fis-ystar-line" x1="${yStarX}" y1="${padT}" x2="${yStarX}" y2="${sy(0)}" stroke-width="1.5" />
       <circle class="fis-ystar-dot" cx="${yStarX}" cy="${sy(0)}" r="2.4" />
-      <rect class="fis-label-bg" x="${yLabelX - 1.5}" y="${yLabelY - 7.5}" width="38" height="9.5" rx="1.5" />
-      <text class="fis-ystar-text" x="${yLabelX}" y="${yLabelY}" font-size="6.5">y*=${fmtY(yStarVal)}</text>
+      <rect class="fis-label-bg" x="${yLabelX - 2}" y="${yLabelY - 8.5}" width="44" height="11" rx="2" />
+      <text class="fis-ystar-text" x="${yLabelX}" y="${yLabelY}" font-size="8">y*=${fmtY(yStarVal)}</text>
 
-      <g class="fis-tick" font-size="6.8">
-        <text x="5" y="${padT + 4}">1.0</text>
-        <text x="5" y="${sy(0.5) + 2.5}">0.5</text>
-        <text x="5" y="${sy(0)}">0.0</text>
-        <text x="${padL - 2}" y="${h - 5}">0.0</text>
-        <text x="${sx(0.25) - 6}" y="${h - 5}">0.25</text>
-        <text x="${sx(0.5) - 6}" y="${h - 5}">0.50</text>
-        <text x="${sx(0.75) - 6}" y="${h - 5}">0.75</text>
-        <text x="${w - padR - 8}" y="${h - 5}">1.0</text>
+      <g class="fis-tick" font-size="7.5">
+        <text x="4" y="${padT + 4}">1.0</text>
+        <text x="4" y="${sy(0.5) + 3}">0.5</text>
+        <text x="4" y="${sy(0)}">0.0</text>
+        <text x="${padL - 4}" y="${h - 5}">0.0</text>
+        <text x="${sx(0.25) - 8}" y="${h - 5}">0.25</text>
+        <text x="${sx(0.5) - 8}" y="${h - 5}">0.50</text>
+        <text x="${sx(0.75) - 8}" y="${h - 5}">0.75</text>
+        <text x="${w - padR - 11}" y="${h - 5}">1.0</text>
       </g>
     </svg>
   `;
@@ -937,6 +1011,7 @@ function applyI18n() {
   if (hintEl) hintEl.textContent = t(sandboxEmptyKey);
 
   updateWelcomeBubbleLanguage();
+  updateStatusLast();
 }
 
 function applyLanguage(langCode) {
@@ -1238,6 +1313,7 @@ async function sendQuery(textOverride) {
       savedTranscript.push({ type: "assistant", results: activeResults });
       saveChatState();
       updateHistoryCounter();
+      updateStatusLast();
     } else {
       loadingEl.remove();
     }
@@ -1375,9 +1451,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("mobileMenuBtn").addEventListener("click", () => $("sidebar").classList.toggle("open"));
 
-  document.querySelectorAll(".feature-card").forEach((card) => {
-    card.addEventListener("click", () => sendQuery(card.dataset.preset));
-  });
   document.querySelectorAll(".chip").forEach((chip) => {
     chip.addEventListener("click", () => sendQuery(chip.dataset.q));
   });

@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous" />
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
@@ -81,16 +82,10 @@
             <span class="status-label" id="sidebarStatusText">...</span>
           </div>
           <div class="status-model">Model: <span id="modelPill" class="mono">Qwen/Qwen3-4B</span></div>
-          <svg class="pulse-wave" viewBox="0 0 200 32" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="pulseFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#6C63FF" stop-opacity="0.35"/>
-                <stop offset="100%" stop-color="#6C63FF" stop-opacity="0.0"/>
-              </linearGradient>
-            </defs>
-            <path d="M0,22 Q25,22 45,16 T90,14 T135,19 T175,8 L200,12 L200,32 L0,32 Z" fill="url(#pulseFill)"/>
-            <path d="M0,22 Q25,22 45,16 T90,14 T135,19 T175,8 L200,12" fill="none" stroke="#7C74FF" stroke-width="2"/>
-          </svg>
+          <div class="status-last">
+            <div class="status-last-title" data-i18n="lastDecision">Keputusan terakhir</div>
+            <div class="status-last-body" id="statusLastBody"></div>
+          </div>
         </div>
 
         <div class="sidebar-controls">
@@ -130,8 +125,8 @@
             <span class="small muted" data-i18n="controlModeLabel">Mode Kontrol:</span>
             <select id="methodSelect" class="inline-select">
               <option value="FT" data-i18n="mFT" selected>FT — FuzzyThink (otomatis)</option>
-              <option value="B1" data-i18n="mB1">B1 — Selalu langsung jawab</option>
-              <option value="B2" data-i18n="mB2">B2 — Selalu mikir (B = 8192)</option>
+              <option value="B1" data-i18n="mB1">B1 — Selalu jawab langsung</option>
+              <option value="B2" data-i18n="mB2">B2 — Selalu berpikir (B = 8192)</option>
               <option value="B3_512" data-i18n="mB3_512">B3 — Budget tetap (512)</option>
               <option value="B3_1024" data-i18n="mB3_1024">B3 — Budget tetap (1024)</option>
               <option value="B3_2048" data-i18n="mB3_2048">B3 — Budget tetap (2048)</option>
@@ -162,53 +157,8 @@
       <section class="hero-section">
         <div class="hero-accent-line"></div>
         <div class="hero-content">
-          <p class="hero-kicker" data-i18n="heroKicker">Halo, Selamat Datang di</p>
           <h1 class="hero-title">Fuzzy<span class="accent-text">Think</span></h1>
-          <p class="hero-subtitle" data-i18n="heroSubtitle">Kontrol otomatis kapan Qwen3 perlu mikir, dan berapa token jatahnya.</p>
-        </div>
-      </section>
-
-      <section class="feature-grid">
-        <div class="feature-card" data-preset="Jelaskan bagaimana cara kerja Logika Fuzzy Mamdani pada FuzzyThink dalam menentukan budget berpikir.">
-          <div class="feature-icon purple">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 3v18M5 8l7-3 7 3M5 8l-2 6h4l-2-6zm14 0l-2 6h4l-2-6z"/>
-            </svg>
-          </div>
-          <div class="feature-info">
-            <h3 data-i18n="feat1Title">Logika Fuzzy</h3>
-            <p data-i18n="feat1Desc">Atur C (kompleksitas), U (ketidakpastian), R (risiko) → skor y*</p>
-          </div>
-          <span class="feature-arrow">&rarr;</span>
-        </div>
-
-        <div class="feature-card" data-preset="Janet's ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?">
-          <div class="feature-icon blue">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="18" y1="20" x2="18" y2="10"/>
-              <line x1="12" y1="20" x2="12" y2="4"/>
-              <line x1="6" y1="20" x2="6" y2="14"/>
-            </svg>
-          </div>
-          <div class="feature-info">
-            <h3 data-i18n="feat2Title">Analisis Cerdas</h3>
-            <p data-i18n="feat2Desc">Alokasi token adaptif sesuai tingkat kesulitan soal</p>
-          </div>
-          <span class="feature-arrow">&rarr;</span>
-        </div>
-
-        <div class="feature-card" data-preset="Write a Python function implementing Dijkstra's shortest path algorithm with a binary heap and analyze its time complexity.">
-          <div class="feature-icon indigo">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
-              <path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
-            </svg>
-          </div>
-          <div class="feature-info">
-            <h3 data-i18n="feat3Title">Berbasis AI</h3>
-            <p data-i18n="feat3Desc">Routing System 1 &amp; System 2 untuk Qwen 3-4B</p>
-          </div>
-          <span class="feature-arrow">&rarr;</span>
+          <p class="hero-subtitle" data-i18n="heroSubtitle">Menentukan kapan Qwen3 perlu berpikir dan berapa budget token yang diberikan.</p>
         </div>
       </section>
 
@@ -238,8 +188,8 @@
                 </svg>
               </div>
               <div class="bubble-content">
-                <p>Halo! 👋 Saya <strong>FuzzyThink</strong>. Setiap pertanyaan dinilai dulu oleh FIS Mamdani untuk menentukan apakah Qwen3 perlu berpikir, dan berapa jatah token pikirnya.</p>
-                <p class="bubble-follow">Apa yang ingin Anda tanyakan hari ini? <span class="msg-time" id="welcomeTime"></span></p>
+                <p>Halo, saya <strong>FuzzyThink</strong>. Setiap pertanyaan dinilai terlebih dahulu oleh FIS Mamdani untuk menentukan apakah Qwen3 perlu berpikir dan berapa budget token yang diberikan.</p>
+                <p class="bubble-follow">Silakan ajukan pertanyaan. <span class="msg-time" id="welcomeTime"></span></p>
               </div>
             </div>
           </div>
@@ -261,6 +211,7 @@
             </div>
 
             <div class="suggestion-chips" id="samples">
+              <button class="chip" data-i18n="chipFis" data-q="Jelaskan bagaimana cara kerja Logika Fuzzy Mamdani pada FuzzyThink dalam menentukan budget berpikir.">Cara kerja FIS</button>
               <button class="chip" data-i18n="chipFact" data-q="What is the capital of France?">Fakta: ibu kota Prancis</button>
               <button class="chip" data-i18n="chipSci" data-q="Which gas do plants absorb from the atmosphere during photosynthesis? (A) Oxygen (B) Nitrogen (C) Carbon dioxide (D) Hydrogen">Sains: fotosintesis</button>
               <button class="chip" data-i18n="chipMath" data-q="Janet's ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?">Soal cerita (GSM8K)</button>
@@ -319,7 +270,7 @@
           <div class="tab-pane" role="tabpanel" id="tab-membership">
             <div class="slider-group">
               <div class="slider-header">
-                <label for="tauSlider" data-i18n="tauLabel">Ambang mikir (τ)</label>
+                <label for="tauSlider" data-i18n="tauLabel">Ambang berpikir (τ)</label>
                 <span class="val-badge" id="tauVal">0.075</span>
               </div>
               <input id="tauSlider" type="range" min="0" max="0.50" step="0.005" value="0.075" class="gradient-slider" />
@@ -387,7 +338,7 @@
             <input id="thetaInput" type="number" step="0.001" min="0" max="5" value="0.55" />
           </div>
           <div class="field">
-            <label for="bmaxInput" data-i18n="lblBmax">Budget mikir maksimum (B_max)</label>
+            <label for="bmaxInput" data-i18n="lblBmax">Budget berpikir maksimum (B_max)</label>
             <input id="bmaxInput" type="number" step="256" min="512" max="16384" value="8192" />
           </div>
         </div>
@@ -408,6 +359,10 @@
     </div>
   </div>
 
+  <!-- Markdown + LaTeX untuk jawaban. Kalau CDN tidak terjangkau, app.js jatuh ke teks biasa. -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js" integrity="sha384-q0Ed2cIgG59L08dbSZaVh5GSCi24H034ZHkNOQP6BLSNbmwkJR1wgtdzhmCWOcQy" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js" integrity="sha384-DOUwTXbuiiQxlONuue5N42674XXDfjIJ/LTPtJMZ2ZV1Ir4NRQ3OnM/yM505YQAc" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>
